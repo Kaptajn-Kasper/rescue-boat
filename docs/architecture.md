@@ -5,8 +5,8 @@
 You plan a route for a rescue boat, and the game compares it with the computer's. The game
 runs in the browser. There are no user accounts, and it makes no requests to other sites.
 
-A small server delivers the game's files. It also has an empty database, ready for playing
-against a friend, which is [planned](battles.md) but not built.
+A small server delivers the game's files, and keeps the battles between two friends. Playing
+alone only needs the files. [battles.md](battles.md) describes the battles.
 
 ```mermaid
 flowchart TB
@@ -21,18 +21,20 @@ flowchart TB
 
     browser -->|asks for the game's files| caddy
     caddy --> dev & preprod & prod
-    prod --- db[("<b>Database</b><br/>Not used yet. dev and preprod have their own")]
+    prod --- db[("<b>Database</b><br/>Battles, for 30 days. dev and preprod have their own")]
     github -->|new versions| server
 ```
 
 ## Inside the game
 
-There is one screen.
+There are two screens: one for playing alone, and one for battles.
 
 | Part | What it does |
 |---|---|
 | `sea.ts` | The rules: makes a sea, measures routes and plays as the computer |
-| `GameService` | The game being played: the route, the fuel and the result |
+| `Planner` | The route being planned, in both kinds of game |
+| `GameService` | A game alone: sailing, and the computer's route |
+| `BattleService` | A battle: the clock, and everything to and from the server |
 | `DailyService` | Remembers the daily results |
 | `SeaBoard` | Draws the sea, handles taps and drags, and sails the boat |
 | `LanguageService` | Danish or English |
@@ -47,6 +49,8 @@ There is one screen.
 - **Seeing the computer's route locks the daily result.** You can keep playing that sea, but
   it no longer counts.
 - **Results stay on the device.** They don't follow you to another phone.
+- **The server judges battles.** It keeps the time, and works out the scores from the routes
+  with the same rules as the browser.
 
 ## Hosting and releases
 

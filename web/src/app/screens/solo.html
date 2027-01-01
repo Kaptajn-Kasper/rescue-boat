@@ -1,15 +1,6 @@
 <main>
   <header>
-    <div class="top">
-      <picture>
-        <source [attr.srcset]="logo.dark" media="(prefers-color-scheme: dark)" />
-        <img [src]="logo.light" alt="Kaptajn Kasper" width="1024" height="410" />
-      </picture>
-      <h1>{{ 'TITLE' | translate }}</h1>
-      <button type="button" class="language" (click)="language.toggle()" [attr.aria-label]="'LANGUAGE' | translate">
-        {{ language.current() === 'da' ? 'DA' : 'EN' }}
-      </button>
-    </div>
+    <app-page-top title="TITLE" />
     <div class="levels" role="group" [attr.aria-label]="'LEVEL.LABEL' | translate">
       @for (level of levels; track level) {
       <button type="button" [attr.aria-pressed]="game.level() === level" (click)="game.level() !== level && game.open(level)">
@@ -89,4 +80,6 @@
     }
     }
   </section>
+
+  <a class="button challenge" href="/battle">{{ 'BATTLE.CHALLENGE' | translate }}</a>
 </main>

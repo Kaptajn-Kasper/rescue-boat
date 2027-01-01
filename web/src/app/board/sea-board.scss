@@ -34,16 +34,20 @@ svg {
   stroke-dasharray: 1.2 2.4;
 }
 
-.computer-edge {
+.rival-edge {
   stroke: #2c1a38;
   stroke-opacity: 0.6;
   stroke-width: 2.9;
 }
 
-.computer {
+.rival {
   stroke: var(--kk-color-brand-purple-200);
   stroke-width: 1.5;
   stroke-dasharray: 3 2;
+
+  &.friend {
+    stroke: #ffd27a;
+  }
 }
 
 .stop {

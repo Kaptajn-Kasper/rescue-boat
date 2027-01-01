@@ -1,6 +1,7 @@
 # Battles: design
 
-Status: agreed. Step 1 of the [order of work](#order-of-work) is built.
+Status: agreed. Steps 1 and 2 of the [order of work](#order-of-work) are built: everything but
+the live race.
 
 ## What it is
 
@@ -34,6 +35,8 @@ There are two ways to play, chosen when making the battle:
 - While playing live, you see the other's number of people, but not their route. In *Play when
   you like* you only see whether they have finished.
 - Both routes and the computer's are shown when both have finished.
+- **The sea is hidden until your own clock starts.** Otherwise you could plan for free.
+- Times count in whole seconds, as they are shown.
 
 Not included: more than two players, a public leaderboard, being matched with strangers, chat
 and notifications.
@@ -51,6 +54,8 @@ be prevented, and is acceptable between friends. It is why there is no leaderboa
 - The link works for one person. Others are told that the battle is full.
 - A player is tied to one browser. Opening the link in another browser, such as the one inside
   a chat app, makes you someone else. Clearing the browser's data loses your battles.
+- The browser remembers the links you have made, so that you can send them again. The server
+  can't show them, as it only has a hash.
 
 ## How a battle runs
 
@@ -79,9 +84,11 @@ stateDiagram-v2
 
 | Table | Contents |
 |---|---|
-| `player` | Nickname, hash of the cookie's secret |
-| `battle` | The sea, live or not, hash of the link's secret, when it was made |
-| `entry` | Battle + player: ready, started, done, and the latest route |
+| `player` | Hash of the cookie's secret |
+| `battle` | The sea, hash of the link's secret, when it was made |
+| `entry` | Battle + player: nickname, started, done, and the latest route |
+
+The live race adds whether a battle is live, and who is ready.
 
 **The whole sea is saved, not only its seed.** A later change to `sea.ts` then can't change a
 battle that is under way.
@@ -94,13 +101,17 @@ There are no backups. Rebuilding the server loses the battles.
 |---|---|
 | `GET /api/health` | Health check, including that the database answers |
 | `POST /api/battles` | Make a battle |
+| `GET /api/battles` | Your battles |
+| `POST /api/battles/:id/look` | Who sent the link, with its secret. Doesn't join |
 | `POST /api/battles/:id/join` | Join, with the link's secret |
 | `GET /api/battles/:id` | The state |
-| `GET /api/battles/:id/events` | The state, sent again at every change |
-| `POST /api/battles/:id/ready` | Ready for a live race |
+| `GET /api/battles/:id/events` | The state, sent again at every change (live race, not built) |
+| `POST /api/battles/:id/ready` | Ready for a live race (not built) |
 | `POST /api/battles/:id/start` | Start your own clock in *Play when you like* |
 | `PUT /api/battles/:id/route` | Save the route |
-| `POST /api/battles/:id/done` | Finish early |
+| `POST /api/battles/:id/done` | Finish early, with the last route |
+
+Until the live race is built, the page asks for news every 10 seconds while waiting.
 
 ## Security
 

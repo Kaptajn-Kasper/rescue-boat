@@ -15,8 +15,8 @@
     <path class="route-edge" [attr.d]="path()"></path>
     <path class="route" [attr.d]="path()"></path>
     <path class="way-home" [attr.d]="wayHome()"></path>
-    <path class="computer-edge" [attr.d]="computerPath()"></path>
-    <path class="computer" [attr.d]="computerPath()"></path>
+    <path class="rival-edge" [attr.d]="rivalPath()"></path>
+    <path class="rival" [class.friend]="game.rival()?.who === 'friend'" [attr.d]="rivalPath()"></path>
   </g>
 
   @for (spot of spots(); track spot.id) {

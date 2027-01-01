@@ -12,6 +12,7 @@ const config = readConfig(process.env);
 const db = openDatabase(config.dataDir, join(root, 'migrations'));
 const app = buildApp({
   db,
+  origin: config.origin,
   webRoot: existsSync(webRoot) ? webRoot : undefined,
   logger: true,
 });
