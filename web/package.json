@@ -1,0 +1,31 @@
+{
+  "name": "@rescue-boat/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@kaptajn-kasper/brand": "https://github.com/Kaptajn-Kasper/brand-identity/releases/download/v1.1.0/kaptajn-kasper-brand-1.1.0.tgz",
+    "@ngx-translate/core": "^17.0.0",
+    "@rescue-boat/shared": "0.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.9.1",
+    "zone.js": "^0.16.4"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "jsdom": "^30.1.3",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

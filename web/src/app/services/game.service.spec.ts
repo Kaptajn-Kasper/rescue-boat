@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { fits, makeSea, solve } from '../game/sea';
+import { fits, makeSea, solve } from '@rescue-boat/shared/sea';
 import { dayNumber } from './daily.service';
 import { GameService } from './game.service';
 

@@ -2,8 +2,8 @@
   <header>
     <div class="top">
       <picture>
-        <source srcset="logos/playful-primary-dark.png" media="(prefers-color-scheme: dark)" />
-        <img src="logos/playful-primary-light.png" alt="Kaptajn Kasper" width="1024" height="410" />
+        <source [attr.srcset]="logo.dark" media="(prefers-color-scheme: dark)" />
+        <img [src]="logo.light" alt="Kaptajn Kasper" width="1024" height="410" />
       </picture>
       <h1>{{ 'TITLE' | translate }}</h1>
       <button type="button" class="language" (click)="language.toggle()" [attr.aria-label]="'LANGUAGE' | translate">

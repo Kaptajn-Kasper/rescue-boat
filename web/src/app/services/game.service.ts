@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Level, Route, Sea, fits, insert, makeSea, peopleOn, routeLength, solve } from '../game/sea';
+import { Level, Route, Sea, fits, insert, makeSea, peopleOn, routeLength, solve } from '@rescue-boat/shared/sea';
 import { DailyService, dayNumber } from './daily.service';
 
 /** Planning the route, watching the boat sail it, or back home with the result. */

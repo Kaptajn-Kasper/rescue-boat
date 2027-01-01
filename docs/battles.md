@@ -1,6 +1,6 @@
 # Battles: design
 
-Status: proposed. Nothing here is built yet.
+Status: agreed. Step 1 of the [order of work](#order-of-work) is built.
 
 ## What it is
 

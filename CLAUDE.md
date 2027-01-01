@@ -1,23 +1,27 @@
 # Rescue Boat
 
-Angular game: plan a rescue boat's route with limited fuel and compare it with the computer's.
+Game: plan a rescue boat's route with limited fuel and compare it with the computer's.
+Angular app, Node server and SQLite in one container.
 Built and deployed by the shared pipeline in the
 [infrastructure](https://github.com/Kaptajn-Kasper/infrastructure) repo. Modelled on
-[meal-planner](https://github.com/Kaptajn-Kasper/meal-planner).
+[home-keeper](https://github.com/Kaptajn-Kasper/home-keeper).
 
 ## Repository structure
 
 - `docs/architecture.md` — how the game is built and hosted, for outsiders; update it when a change makes it wrong
-- `docs/battles.md` — design for playing against a friend by link; proposed, not built
-- `src/app/game/sea.ts` — the rules: makes a sea from a seed, measures routes, plays as the computer; no Angular
-- `src/app/services/game.service.ts` — the game being played: route, undo, phases and messages
-- `src/app/services/daily.service.ts` — daily results and days in a row; saved in the browser
-- `src/app/board/` — the sea: `sea-board` handles taps, drags and sailing; `scenery` is the drawing that never changes
-- `src/icons/` — the game's own icon. `icon.svg` is the full drawing, also rendered as `apple-touch-icon.png` (no rounded corners); `favicon.svg` is simplified for small sizes, also rendered as `favicon.ico`
-- `src/assets/i18n/` — Danish and English texts
-- `src/styles.scss` — page colours, buttons and focus
+- `docs/battles.md` — design for playing against a friend by link; decisions, rules and order of work. Read it before working on battles, and update it when a change makes it wrong
+- `shared/src/sea.ts` — the rules: makes a sea from a seed, measures routes, plays as the computer; for both browser and server
+- `shared/src/index.ts` — API schemas (TypeBox); the web app only imports types from it, to stay small
+- `server/src/app.ts` — Fastify: API, headers and the built Angular app
+- `server/src/db/` — all database code (`node:sqlite`, plain SQL)
+- `server/migrations/` — database changes; read its README before adding one
+- `web/src/app/services/game.service.ts` — the game being played: route, undo, phases and messages
+- `web/src/app/services/daily.service.ts` — daily results and days in a row; saved in the browser
+- `web/src/app/board/` — the sea: `sea-board` handles taps, drags and sailing; `scenery` is the drawing that never changes
+- `web/src/icons/` — the game's own icon. `icon.svg` is the full drawing, also rendered as `apple-touch-icon.png` (no rounded corners); `favicon.svg` is simplified for small sizes, also rendered as `favicon.ico`
+- `web/src/assets/i18n/` — Danish and English texts
+- `web/src/styles.scss` — page colours, buttons and focus
 - `e2e/` — Playwright regression tests
-- `Dockerfile` — multi-stage build: Node build, then `nginx-unprivileged` serving on port 8080
 - `.github/workflows/ci.yml` — PR checks; the gate before an automatic prod deploy
 - `.github/workflows/pipeline.yml` — calls the infrastructure repo's reusable pipeline
 
@@ -29,10 +33,14 @@ Built and deployed by the shared pipeline in the
   brand tokens; only the drawing of the sea has colours of its own.
 - Dragging measures the distance to the route itself: phones move a touch on a line to the nearest spot.
 - Saved results are in people's browsers: keep the key and format, or convert them.
-- Brand colours, type, spacing, font and logo come from `@kaptajn-kasper/brand`, wired up in `angular.json`.
-  Don't copy them into this repo. Upgrade by hand: `npm install` the newer
-  [brand-identity release](https://github.com/Kaptajn-Kasper/brand-identity/releases) URL.
-- No requests to other sites. The e2e tests check this.
+- Brand colours, type, spacing, font and logo come from `@kaptajn-kasper/brand`, wired up in `web/angular.json`.
+  Don't copy them into this repo. Upgrade by hand: change the
+  [release](https://github.com/Kaptajn-Kasper/brand-identity/releases) URL in `web/package.json` and run `npm install`.
+- No requests to other sites. The Content Security Policy blocks them, and the e2e tests check it.
+- Solo games never use the API.
+- Development runs the server's TypeScript directly in Node: import with `.ts`, and no enums or parameter properties.
+- `npm run build` bundles the server to one file; the image has no `node_modules`.
+- A migration must leave the database usable by the previous version of the app.
 
 ## Deployment
 
@@ -45,7 +53,7 @@ The compose file and hostnames live in the infrastructure repo (`apps/rescue-boa
 ## Tests
 
 - `npm test` — unit tests, including that the daily puzzle hasn't changed
-- `npm run e2e` — end-to-end tests against the dev server, or against `BASE_URL` if set.
+- `npm run e2e` — end-to-end tests against the dev servers, or against `BASE_URL` if set.
   They use only visible text and roles: a refactor should pass them unchanged.
 
 ## URLs
@@ -58,5 +66,8 @@ The compose file and hostnames live in the infrastructure repo (`apps/rescue-boa
 
 ## Container constraints
 
-The image runs with a read-only rootfs, no capabilities and a non-root user. It
-must listen on 8080 and may only write to `/tmp`. It needs no runtime config.
+Read-only rootfs, no capabilities, non-root user, port 8080. The server only writes to
+`/data`, a Docker volume. There are no backups.
+
+`bin/deploy` in the infrastructure repo sets `ORIGIN`, the environment's address. It is the
+only setting, and the server doesn't start without it.

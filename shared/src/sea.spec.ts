@@ -1,4 +1,5 @@
-import { LEVELS, Route, Sea, fits, insert, makeSea, peopleOn, routeLength, solve } from './sea';
+import { describe, expect, it } from 'vitest';
+import { LEVELS, type Route, type Sea, fits, insert, makeSea, peopleOn, routeLength, solve } from './sea.ts';
 
 /** A beginner's plan: always sail to the nearest spot that can still be reached. */
 function nearestFirst(sea: Sea): Route {

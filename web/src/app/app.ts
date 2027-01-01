@@ -1,7 +1,9 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, viewChild } from '@angular/core';
+import darkLogo from '@kaptajn-kasper/brand/logos/playful-primary-dark.png';
+import lightLogo from '@kaptajn-kasper/brand/logos/playful-primary-light.png';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SeaBoard } from './board/sea-board';
-import { LEVELS } from './game/sea';
+import { LEVELS } from '@rescue-boat/shared/sea';
 import { GameService } from './services/game.service';
 import { LanguageService } from './services/language.service';
 
@@ -18,6 +20,7 @@ export class App {
   private readonly translate = inject(TranslateService);
   private readonly result = viewChild.required<ElementRef<HTMLElement>>('result');
   readonly levels = LEVELS;
+  readonly logo = { light: lightLogo, dark: darkLogo };
 
   readonly headline = computed(() => {
     const you = this.game.people();

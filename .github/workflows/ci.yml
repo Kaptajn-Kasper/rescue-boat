@@ -22,8 +22,10 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run typecheck
+
       - name: Unit tests
-        run: npm test -- --watch=false
+        run: npm test
 
       - name: Build image
         run: docker build -t app:ci .
@@ -31,24 +33,32 @@ jobs:
       # Same restrictions as apps/rescue-boat/compose.yml in the infrastructure repo.
       - name: Smoke test the container
         run: |
-          docker run -d --name app -p 127.0.0.1:8080:8080 \
+          docker run -d --name app -p 127.0.0.1:8080:8080 -v app-data:/data \
             --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
-            --memory 128m --pids-limit 100 app:ci
-          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o index.html http://127.0.0.1:8080/
+            --memory 256m --pids-limit 100 -e ORIGIN=http://localhost:8080 app:ci
+          site=http://localhost:8080
+          fetch() { curl -fsS --retry 10 --retry-delay 1 --retry-all-errors "$@"; }
+          fetch "$site/api/health" | grep -q '"ok"'
+          fetch -o index.html "$site/"
           grep -q '<app-root>' index.html
           bundle=$(grep -o 'main-[A-Za-z0-9]*\.js' index.html | head -n1)
-          curl -fsS -o /dev/null "http://127.0.0.1:8080/$bundle"
-          for path in / "/$bundle"; do
-            headers=$(curl -fsSI "http://127.0.0.1:8080$path")
-            grep -qi '^x-content-type-options: nosniff' <<<"$headers"
-            grep -qi '^x-frame-options: sameorigin' <<<"$headers"
-          done
+          fetch -o /dev/null "$site/$bundle"
           # Only files with a hash in their name may be cached without asking
-          cache() { curl -fsSI "http://127.0.0.1:8080$1" | tr -d '\r' | sed -n 's/^cache-control: //Ip'; }
+          cache() { curl -fsSI "$site$1" | tr -d '\r' | sed -n 's/^cache-control: //Ip'; }
           test "$(cache "/$bundle")" = 'public, max-age=31536000, immutable'
-          for path in / /favicon.ico /assets/i18n/da.json /icon.svg; do
-            test "$(cache "$path")" = no-cache
-          done
+          test "$(cache /)" = no-cache
+          test "$(cache /api/health)" = no-store
+          curl -fsSI "$site/" | grep -qi "^content-security-policy: default-src 'self'"
+
+          # Stops cleanly, and starts again with the same data
+          docker exec app test -f /data/rescue-boat.db
+          docker stop app
+          test "$(docker inspect -f '{{.State.ExitCode}}' app)" = 0
+          docker start app
+          fetch "$site/api/health" | grep -q '"ok"'
+
+          # Refuses to start without knowing its address
+          if docker run --rm app:ci; then echo '::error::Started without ORIGIN'; exit 1; fi
 
       # Uses the app in a browser against the image that will be deployed.
       - name: End-to-end tests
@@ -56,7 +66,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run e2e
         env:
-          BASE_URL: http://127.0.0.1:8080
+          BASE_URL: http://localhost:8080
 
       - name: Container logs
         if: failure()

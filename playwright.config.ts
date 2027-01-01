@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// Set BASE_URL to test a running container (as CI does). Otherwise the dev server is used.
+// Set BASE_URL to test a running container (as CI does). Otherwise the dev servers are used.
 const baseURL = process.env['BASE_URL'];
 
 export default defineConfig({
@@ -15,5 +15,5 @@ export default defineConfig({
   },
   webServer: baseURL
     ? undefined
-    : { command: 'npm start', url: 'http://localhost:4200', reuseExistingServer: true },
+    : { command: 'npm start', url: 'http://localhost:4200/api/health', reuseExistingServer: true },
 });

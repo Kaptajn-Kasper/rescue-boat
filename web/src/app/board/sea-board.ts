@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
-import { Point, Route, gap } from '../game/sea';
+import { Point, Route, gap } from '@rescue-boat/shared/sea';
 import { GameService } from '../services/game.service';
 import { Scenery } from './scenery';
 

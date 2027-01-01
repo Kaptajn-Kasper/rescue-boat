@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "noImplicitOverride": true,
+    // Node runs these files as they are during development
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src", "../shared/src"]
+}
