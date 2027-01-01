@@ -2,9 +2,11 @@
 
 ## At a glance
 
-You plan a route for a rescue boat, and the game compares it with the computer's. It is a
-website that runs entirely in the browser: there are no user accounts, no database and no
-server-side code. It makes no requests to other sites.
+You plan a route for a rescue boat, and the game compares it with the computer's. The game
+runs in the browser. There are no user accounts, and it makes no requests to other sites.
+
+A small server delivers the game's files. It also has an empty database, ready for playing
+against a friend, which is [planned](battles.md) but not built.
 
 ```mermaid
 flowchart TB
@@ -19,6 +21,7 @@ flowchart TB
 
     browser -->|asks for the game's files| caddy
     caddy --> dev & preprod & prod
+    prod --- db[("<b>Database</b><br/>Not used yet. dev and preprod have their own")]
     github -->|new versions| server
 ```
 
@@ -47,7 +50,11 @@ There is one screen.
 
 ## Hosting and releases
 
-The game is hosted and released like the Map Guesser Game, whose
+The code has three parts: `web/` is the game, `server/` the server, and `shared/` the rules,
+which both can use. The server is written in TypeScript with Fastify, and the database is
+SQLite: a single file, which survives releases but has no backup.
+
+Releases work as for the Map Guesser Game, whose
 [architecture document](https://github.com/Kaptajn-Kasper/map-guesser-game/blob/main/docs/architecture.md)
 describes it in more detail. In short:
 
@@ -55,7 +62,7 @@ describes it in more detail. In short:
    a real browser against that container.
 2. **Merge to `main`:** GitHub builds the container again and releases it to dev, then
    preprod, then prod, with no manual approval.
-3. **Health check:** each step waits until the new container serves its start page. If it
+3. **Health check:** each step waits until the new server answers, its database included. If it
    doesn't, the previous version is put back and the release stops.
 
 The addresses and the container's limits are in `apps/rescue-boat/` in the

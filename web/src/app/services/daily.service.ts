@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Route } from '../game/sea';
+import { Route } from '@rescue-boat/shared/sea';
 import { StorageService } from './storage.service';
 
 const DAILY_KEY = 'rescue-boat-daily';

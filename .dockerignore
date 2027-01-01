@@ -1,7 +1,9 @@
 .git
 .github
-.angular
 .vscode
-node_modules
-dist
-*.md
+**/node_modules
+**/dist
+**/.angular
+server/.data
+e2e
+docs

@@ -7,12 +7,16 @@ English.
 - A new sea every day, the same for everyone
 - Three practice levels with as many seas as you like
 - Tap people to add them to the route, or drag the route onto someone to fit them in
-- Results are saved in the browser. There are no accounts and no server
+- Results are saved in the browser. There are no accounts
+
+Playing against a friend is on its way: see [docs/battles.md](docs/battles.md).
 
 The puzzle is known as the *orienteering problem*. The idea comes from earlier work on
 [planning search and rescue routes for drones](https://github.com/Rosenkrands/sar-path-planning).
 
 ## Getting started
+
+Needs Node 26.
 
 ```bash
 npm install
@@ -24,6 +28,7 @@ Or with Docker: `docker compose -f docker-compose.dev.yml up`
 ## Tests
 
 ```bash
+npm run typecheck                 # server and shared code
 npm test                          # unit tests
 npx playwright install chromium   # once
 npm run e2e                       # end-to-end tests

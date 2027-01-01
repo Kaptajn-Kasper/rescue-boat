@@ -1,0 +1,25 @@
+{
+  "name": "@rescue-boat/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ORIGIN=http://localhost:4200 DATA_DIR=.data node --watch src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node26 --format=esm --outdir=dist --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@fastify/type-provider-typebox": "^6.3.1",
+    "@rescue-boat/shared": "0.0.0",
+    "fastify": "^5.12.10",
+    "typebox": "^1.4.13"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
