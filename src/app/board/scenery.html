@@ -1,0 +1,66 @@
+<!-- Water and coast, and the drawings the board places on them by id -->
+<svg:defs>
+<svg:linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+<svg:stop offset="0" stop-color="#06333c"></svg:stop>
+<svg:stop offset="1" stop-color="#11707f"></svg:stop></svg:linearGradient>
+<svg:linearGradient id="beam">
+<svg:stop offset="0" stop-color="#fff6c8" stop-opacity=".45"></svg:stop>
+<svg:stop offset="1" stop-color="#fff6c8" stop-opacity="0"></svg:stop></svg:linearGradient>
+<svg:pattern id="waves" width="25" height="17" patternUnits="userSpaceOnUse">
+<svg:path d="M2 5q2-2 4 0t4 0M14 13q2-2 4 0t4 0" fill="none" stroke="#8bc6d4" stroke-opacity=".2" stroke-width=".7" stroke-linecap="round"></svg:path></svg:pattern>
+<svg:symbol id="ring" viewBox="-10 -10 20 20" overflow="visible">
+<svg:circle r="6.3" fill="none" stroke="#fff" stroke-width="4"></svg:circle>
+<svg:circle r="6.3" fill="none" stroke="#ff5a36" stroke-width="4" stroke-dasharray="4.95 4.95"></svg:circle>
+<svg:path d="M-4 4q4-6 8 0z" fill="#d0b1e3"></svg:path>
+<svg:circle cy="-1.2" r="2.7" fill="#f4c9a4"></svg:circle>
+<svg:path d="M-2.7-1.4a2.7 2.7 0 015.4 0q-2.7-1.6-5.4 0z" fill="#432b54"></svg:path></svg:symbol>
+<svg:symbol id="raft" viewBox="-10 -10 20 20" overflow="visible">
+<svg:path d="M-6 1q0-5 3-5t3 5zM0 1q0-6 3-6t3 6z" fill="#abdee5"></svg:path>
+<svg:path d="M0 1q0-6 3-6t3 6z" fill="#d0b1e3"></svg:path>
+<svg:circle cx="-3" cy="-5" r="2.5" fill="#f4c9a4"></svg:circle>
+<svg:circle cx="3" cy="-6" r="2.5" fill="#c98d62"></svg:circle>
+<svg:path d="M-5.5-5a2.5 2.5 0 015 0q-2.5-1.5-5 0zM.5-6a2.5 2.5 0 015 0q-2.5-1.5-5 0z" fill="#f3b13c"></svg:path>
+<svg:rect x="-10" y="0" width="20" height="7.5" rx="3.7" fill="#ff5a36"></svg:rect>
+<svg:path d="M-9.6 5.2q.9 2.3 3.3 2.3H6.3q2.6 0 3.3-2.3z" fill="#c23a1c"></svg:path>
+<svg:path d="M-7 2.2H6" stroke="#ffb29f" stroke-width="1.2" stroke-linecap="round"></svg:path></svg:symbol>
+<svg:symbol id="boat" viewBox="-10 -10 20 20" overflow="visible">
+<svg:g transform="rotate(-17)">
+<svg:path d="M0-12V2" stroke="#e8f4f6" stroke-width="1.3"></svg:path>
+<svg:path d="M1-11.5Q8-5 8.5 0H1z" fill="#fff"></svg:path>
+<svg:path d="M1-11.5Q4-5 4 0H1z" fill="#cfe7ed"></svg:path>
+<svg:path d="M-1-9Q-6-4-7 0H-1z" fill="#ff5a36"></svg:path>
+<svg:path d="M-10 1.5H10Q8 8 4 8H-5Q-9 7-10 1.5z" fill="#fff"></svg:path>
+<svg:path d="M-9 4.5H9Q7 8 4 8H-5Q-8 7.5-9 4.5z" fill="#9db9c0"></svg:path></svg:g>
+<svg:path d="M-11 6q3-3 5.5 0t5.5 0 5.5 0 5.5 0V9Q0 13-11 9z" fill="#0d5b68"></svg:path>
+<svg:path d="M-11 6q3-3 5.5 0t5.5 0 5.5 0 5.5 0" fill="none" stroke="#abdee5" stroke-width="1"></svg:path></svg:symbol>
+<svg:symbol id="rescue-boat" viewBox="-10 -10 20 20" overflow="visible">
+<svg:g stroke="#00262c" stroke-width="1.1" stroke-linejoin="round">
+<svg:path d="M-2-8V-14M-4.5-11.5H.5" stroke="#fff" stroke-width="1.3" fill="none"></svg:path>
+<svg:path d="M-7 0V-4H-4.5V-8.5H2.5L4.5-4V0z" fill="#fff"></svg:path>
+<svg:path d="M-3-7H1.7L2.7-4.5H-3z" fill="#0c5460" stroke="none"></svg:path>
+<svg:path d="M-11-1.5H5L12.5-5Q11 4 7 6.5H-8Q-10.5 4-11-1.5z" fill="#8bc6d4"></svg:path>
+<svg:path d="M-10.4 2H9.8Q8.5 5.3 7 6.5H-8Q-9.7 5-10.4 2z" fill="#ff5a36" stroke="none"></svg:path></svg:g>
+<svg:circle cx="7" cy="-.7" r="1.2" fill="#00262c"></svg:circle>
+<svg:path d="M-13 7q3.2-3 6.5 0t6.5 0 6.5 0 6.5 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"></svg:path></svg:symbol>
+</svg:defs>
+<svg:rect width="100" height="116" fill="url(#water)"></svg:rect>
+<svg:rect width="100" height="116" fill="url(#waves)"></svg:rect>
+<svg:path d="M15.5 89L100 70V96z" fill="url(#beam)"></svg:path>
+<svg:path d="M0 101Q12 95 26 101T50 106T76 102T100 99V116H0z" fill="#8bc6d4" opacity=".35"></svg:path>
+<svg:path d="M0 104Q12 98 26 104T50 108.5T76 105T100 102V116H0z" fill="#f0dfc0"></svg:path>
+<svg:path d="M0 108Q14 102 28 108T52 112.5T78 108.5T100 106V116H0z" fill="#d0b1e3"></svg:path>
+<svg:path d="M0 112Q20 107 40 113T100 111V116H0z" fill="#a983c0"></svg:path>
+<svg:path d="M11.5 106L13 91H18L19.5 106z" fill="#fff"></svg:path>
+<svg:path d="M12.6 95H18.4L18.8 99H12.2zM11.8 103H19.2L19.5 106H11.5z" fill="#ff5a36"></svg:path>
+<svg:path d="M16.5 91H18L19.5 106H17.2z" fill="#003c45" opacity=".18"></svg:path>
+<svg:rect x="13.4" y="87.5" width="4.2" height="3.5" fill="#fff6c8"></svg:rect>
+<svg:path d="M12.6 87.8L15.5 84.5L18.4 87.8z" fill="#003c45"></svg:path>
+<svg:g>
+<svg:path d="M71 102H79V109H71z" fill="#fff"></svg:path>
+<svg:path d="M70 102.3L75 97.8L80 102.3z" fill="#ff5a36"></svg:path>
+<svg:path d="M73.5 104.5H76.5V109H73.5z" fill="#0c5460"></svg:path>
+<svg:path d="M82 100.5H91V108.5H82z" fill="#abdee5"></svg:path>
+<svg:path d="M81 100.8L86.5 95.5L92 100.8z" fill="#003c45"></svg:path>
+<svg:path d="M84 103H86V105H84zM87.5 103H89.5V105H87.5z" fill="#fff6c8"></svg:path></svg:g>
+<svg:path d="M48.5 100H51.5V112H48.5z" fill="#8a6a55"></svg:path>
+<svg:path d="M48.5 103H51.5M48.5 106H51.5M48.5 109H51.5" stroke="#5f4636" stroke-width=".5"></svg:path>

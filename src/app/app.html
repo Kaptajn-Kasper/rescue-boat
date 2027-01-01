@@ -1,0 +1,92 @@
+<main>
+  <header>
+    <div class="top">
+      <picture>
+        <source srcset="logos/playful-primary-dark.png" media="(prefers-color-scheme: dark)" />
+        <img src="logos/playful-primary-light.png" alt="Kaptajn Kasper" width="1024" height="410" />
+      </picture>
+      <h1>{{ 'TITLE' | translate }}</h1>
+      <button type="button" class="language" (click)="language.toggle()" [attr.aria-label]="'LANGUAGE' | translate">
+        {{ language.current() === 'da' ? 'DA' : 'EN' }}
+      </button>
+    </div>
+    <div class="levels" role="group" [attr.aria-label]="'LEVEL.LABEL' | translate">
+      @for (level of levels; track level) {
+      <button type="button" [attr.aria-pressed]="game.level() === level" (click)="game.level() !== level && game.open(level)">
+        {{ 'LEVEL.' + level | translate }}
+      </button>
+      }
+    </div>
+  </header>
+
+  <section class="status">
+    <p>
+      <strong>{{ game.people() }}</strong>
+      {{ 'COUNT.' + game.phase() + '.' + form(game.people()) | translate }}
+    </p>
+    <div>
+      <p>{{ 'FUEL' | translate: { n: miles(game.fuel().left) } }}</p>
+      <div class="bar">
+        <div [style.width.%]="game.fuel().out * 100"></div>
+        <div class="home" [style.width.%]="game.fuel().home * 100" [hidden]="game.route().length === 0"></div>
+      </div>
+    </div>
+  </section>
+
+  <app-sea-board />
+
+  <p class="message" role="status">{{ 'SAY.' + game.message() | translate }}</p>
+
+  <div class="actions">
+    @switch (game.phase()) {
+    @case ('sailing') {
+    <button type="button" (click)="game.arrive()">{{ 'SKIP' | translate }}</button>
+    }
+    @case ('planning') {
+    <button type="button" class="primary" [disabled]="game.route().length === 0" (click)="game.setSail()">
+      {{ 'SAIL' | translate }}
+    </button>
+    }
+    @case ('home') {
+    <button type="button" class="primary" (click)="game.improve()">{{ 'IMPROVE' | translate }}</button>
+    }
+    }
+    @if (game.phase() !== 'sailing') {
+    <button type="button" [disabled]="!game.canUndo()" (click)="game.undo()">{{ 'UNDO' | translate }}</button>
+    <button type="button" [disabled]="game.route().length === 0" (click)="game.clear()">{{ 'CLEAR' | translate }}</button>
+    @if (game.level() !== 'today') {
+    <button type="button" (click)="game.open(game.level())">{{ 'NEW' | translate }}</button>
+    }
+    }
+  </div>
+
+  <section #result class="result" aria-live="polite">
+    @if (game.phase() === 'home') {
+    <h2>{{ 'RESULT.' + headline() | translate }}</h2>
+    <div class="comparison">
+      @for (bar of bars(); track bar.who) {
+      <span>{{ 'RESULT.' + bar.who | translate }}</span>
+      <div class="bar"><div [class]="bar.who.toLowerCase()" [style.width.%]="bar.share * 100"></div></div>
+      <strong>{{ bar.people }}</strong>
+      }
+    </div>
+    @if (game.computerPeople() > game.people()) {
+    <p>{{ 'RESULT.MORE' | translate: { n: game.computerPeople() - game.people() } }}</p>
+    }
+    <button type="button" (click)="game.toggleComputer()">
+      {{ (game.showComputer() ? 'RESULT.HIDE' : 'RESULT.SHOW') | translate }}
+    </button>
+    }
+    @if (game.phase() !== 'sailing') {
+    @if (game.today(); as today) {
+    @if (today.best > 0) {
+    <p class="small">
+      {{ 'RESULT.BEST' | translate: { people: peopleText(today.best) } }}
+      @if (game.streak() > 1) { {{ 'RESULT.STREAK' | translate: { n: game.streak() } }} }
+      @if (game.phase() === 'home') { {{ (today.seenComputer ? 'RESULT.LOCKED' : 'RESULT.LOCKS') | translate }} }
+    </p>
+    }
+    }
+    }
+  </section>
+</main>
