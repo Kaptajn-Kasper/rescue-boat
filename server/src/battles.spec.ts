@@ -118,17 +118,18 @@ describe('battles', () => {
 
   it('counts the latest route when time runs out', async () => {
     await join2();
-    const { you } = await anna.ask('POST', `/${id}/start`);
+    const { you, sea } = await anna.ask('POST', `/${id}/start`);
+    const latest = solve(openSea(sea!)).slice(0, 2); // Seas are random, and this always fits
     expect(you.endsAt).toBe(now + TIME_LIMIT);
     await anna.ask('PUT', `/${id}/route`, { route: [3] });
     now += TIME_LIMIT + GRACE;
-    await anna.ask('PUT', `/${id}/route`, { route: [4, 3] });
+    await anna.ask('PUT', `/${id}/route`, { route: latest });
     now += 1;
     expect(await anna.fail('PUT', `/${id}/route`, { route: [] })).toBe('409 time-up');
     expect(await anna.fail('POST', `/${id}/done`, { route: [] })).toBe('409 time-up');
     const end = await anna.ask('GET', `/${id}`);
     expect(end.you.state).toBe('done');
-    expect(end.you.result).toMatchObject({ route: [4, 3], time: 180 });
+    expect(end.you.result).toMatchObject({ route: latest, time: 180 });
   });
 
   it('gives no more time to those who start again', async () => {
