@@ -9,6 +9,7 @@ export const ERROR_CODES = [
   'battle-full',
   'internal',
   'not-allowed',
+  'not-connected',
   'not-found',
   'time-up',
   'too-many-requests',
@@ -26,15 +27,23 @@ export const BattleLevel = Type.Union([Type.Literal('calm'), Type.Literal('chopp
 export type BattleLevel = Static<typeof BattleLevel>;
 const Route = Type.Array(Type.Integer(), { maxItems: 100 });
 
-export const NewBattle = Type.Object({ name: Name, level: BattleLevel });
+export const NewBattle = Type.Object({
+  name: Name,
+  level: BattleLevel,
+  /** Whether both start at the same time. */
+  live: Type.Optional(Type.Boolean()),
+});
 export type NewBattle = Static<typeof NewBattle>;
 export const MadeBattle = Type.Object({ id: Type.String(), secret: Type.String() });
 export type MadeBattle = Static<typeof MadeBattle>;
 
 export const LinkSecret = Type.Object({ secret: Secret });
-export const Invitation = Type.Object({ from: Type.String(), level: BattleLevel });
+export const Invitation = Type.Object({ from: Type.String(), level: BattleLevel, live: Type.Boolean() });
 export type Invitation = Static<typeof Invitation>;
 export const Join = Type.Object({ secret: Secret, name: Name });
+export const Ready = Type.Object({ ready: Type.Boolean() });
+export const Rematch = Type.Object({ id: Type.String() });
+export type Rematch = Static<typeof Rematch>;
 export const SavedRoute = Type.Object({ route: Route });
 
 export const Result = Type.Object({
@@ -48,9 +57,21 @@ export type Result = Static<typeof Result>;
 const Summary = {
   id: Type.String(),
   level: BattleLevel,
+  live: Type.Boolean(),
   you: Type.Object({
     name: Type.String(),
-    state: Type.Union([Type.Literal('ready'), Type.Literal('playing'), Type.Literal('done')]),
+    state: Type.Union([
+      /** Hasn't started. */
+      Type.Literal('waiting'),
+      /** A live race is counting down. */
+      Type.Literal('starting'),
+      Type.Literal('playing'),
+      Type.Literal('done'),
+    ]),
+    /** Has pressed Ready for a live race. */
+    ready: Type.Boolean(),
+    /** While starting. */
+    startsAt: Type.Optional(Type.Integer()),
     /** While playing. */
     endsAt: Type.Optional(Type.Integer()),
     route: Type.Optional(Route),
@@ -59,10 +80,21 @@ const Summary = {
   }),
   /** Missing until somebody has joined. The result waits until both are done. */
   other: Type.Optional(
-    Type.Object({ name: Type.String(), done: Type.Boolean(), result: Type.Optional(Result) })
+    Type.Object({
+      name: Type.String(),
+      done: Type.Boolean(),
+      /** Has the page open. */
+      here: Type.Boolean(),
+      ready: Type.Boolean(),
+      /** People on their route, in a live race that has started. */
+      people: Type.Optional(Type.Integer()),
+      result: Type.Optional(Result),
+    })
   ),
   /** When both are done. */
   winner: Type.Optional(Type.Union([Type.Literal('you'), Type.Literal('other'), Type.Literal('nobody')])),
+  /** The next battle between the same two, if one of them has asked for it. */
+  rematch: Type.Optional(Type.String()),
 };
 
 /** A battle as one of its players may see it. */

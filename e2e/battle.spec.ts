@@ -23,11 +23,12 @@ async function visit(browser: Browser, address = '/battle'): Promise<Page> {
   return page;
 }
 
-async function challenge(browser: Browser): Promise<{ anna: Page; link: string }> {
+async function challenge(browser: Browser, live = false): Promise<{ anna: Page; link: string }> {
   const anna = await visit(browser, '/');
   await anna.getByRole('link', { name: 'Udfordr en ven' }).click();
   await anna.getByLabel('Dit navn').fill('Anna');
   await button(anna, 'Rolig').click();
+  if (live) await button(anna, 'Samtidig').click();
   await button(anna, 'Lav en kamp').click();
   const link = await anna.getByLabel('Link til kampen').inputValue();
   return { anna, link };
@@ -92,7 +93,7 @@ test('the one who made it sees that the friend is done', async ({ browser }) => 
   await spot(bo, 1).click();
   await button(bo, 'Færdig').click();
   // Without a reload
-  await expect(anna.getByRole('button', { name: 'Vis ruten fra Bo' })).toBeVisible({ timeout: 15_000 });
+  await expect(anna.getByRole('button', { name: 'Vis ruten fra Bo' })).toBeVisible();
 });
 
 test('the link works for one friend only', async ({ browser }) => {
@@ -165,4 +166,55 @@ test('battles fit small phones', async ({ browser }) => {
   await anna.reload();
   await expect(anna.getByRole('button', { name: /^Vis ruten fra W/ })).toBeVisible();
   expect(await overflow()).toBe(0);
+});
+
+test('two friends race live, and want a rematch', async ({ browser }) => {
+  const { anna, link } = await challenge(browser, true);
+  await expect(button(anna, 'Jeg er klar')).toHaveCount(0); // Nobody to race yet
+  const bo = await accept(browser, link);
+  await button(anna, 'Jeg er klar').click();
+  await expect(bo.getByText('Anna er klar!')).toBeVisible();
+  await button(bo, 'Jeg er klar').click();
+
+  for (const page of [anna, bo]) {
+    await expect(page.getByText('Gør dig klar!')).toBeVisible();
+    await expect(sea(page)).toHaveCount(0);
+  }
+  for (const page of [anna, bo]) {
+    await expect(sea(page)).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole('timer')).toHaveText(/^(3:00|2:5\d)$/);
+  }
+
+  await addStop(anna);
+  const people = (await sea(anna).getByRole('button', { pressed: true }).getAttribute('aria-label'))!.match(/\d+/)![0];
+  await expect(bo.getByText(new RegExp(`Anna lige nu\\s*${people} person`))).toBeVisible();
+
+  // A reload in the middle loses nothing
+  await bo.reload();
+  await expect(bo.getByText(new RegExp(`Anna lige nu\\s*${people} person`))).toBeVisible();
+
+  await button(anna, 'Færdig').click();
+  await expect(bo.getByText('Anna er færdig')).toBeVisible();
+  await addStop(bo);
+  await addStop(bo);
+  await button(bo, 'Færdig').click();
+  await expect(bo.getByRole('heading', { name: 'Du vandt!' })).toBeVisible();
+  await expect(anna.getByRole('heading', { name: 'Bo vandt' })).toBeVisible();
+
+  await button(anna, 'Revanche').click();
+  await expect(anna.getByRole('heading', { name: 'Dig mod Bo' })).toBeVisible();
+  await bo.getByRole('link', { name: 'Til revanchen' }).click();
+  await expect(anna.getByText('Bo er her, men er ikke klar endnu.')).toBeVisible();
+});
+
+test('a live race waits for a friend who has left', async ({ browser }) => {
+  const { anna, link } = await challenge(browser, true);
+  const bo = await accept(browser, link);
+  await button(bo, 'Jeg er klar').click();
+  await expect(anna.getByText('Bo er klar!')).toBeVisible();
+  await bo.close();
+  await expect(anna.getByText('Bo har ikke siden åben lige nu.')).toBeVisible();
+  await button(anna, 'Jeg er klar').click();
+  await expect(button(anna, 'Vent lidt alligevel')).toBeVisible();
+  await expect(anna.getByText('Gør dig klar!')).toHaveCount(0);
 });

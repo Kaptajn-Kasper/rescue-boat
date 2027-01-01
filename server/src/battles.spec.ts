@@ -1,11 +1,15 @@
+import { EventEmitter } from 'node:events';
+import type { ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Battle, ErrorCode, Invitation, MadeBattle } from '@rescue-boat/shared';
 import { fits, makeSea, openSea, peopleOn, solve } from '@rescue-boat/shared/sea';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BATTLE_LIFETIME, buildApp } from './app.ts';
-import { GRACE, TIME_LIMIT } from './battles.ts';
+import { COUNTDOWN, GRACE, TIME_LIMIT } from './battles.ts';
 import { migrate } from './db/database.ts';
+import { Store } from './db/store.ts';
+import { Live } from './live.ts';
 
 const ORIGIN = 'https://example.com';
 let db: DatabaseSync;
@@ -67,7 +71,7 @@ describe('battles', () => {
   };
 
   it('is won by the one who rescues most', async () => {
-    expect(await bo.ask<Invitation>('POST', `/${id}/look`, { secret })).toEqual({ from: 'Anna', level: 'calm' });
+    expect(await bo.ask<Invitation>('POST', `/${id}/look`, { secret })).toEqual({ from: 'Anna', level: 'calm', live: false });
     await join2();
     const { sea } = await anna.ask('POST', `/${id}/start`);
     const best = solve(openSea(sea!));
@@ -96,7 +100,7 @@ describe('battles', () => {
     await join2();
     await anna.ask('POST', `/${id}/start`);
     await anna.ask('PUT', `/${id}/route`, { route: [3] });
-    const expected = { name: 'Anna', done: false };
+    const expected = { name: 'Anna', done: false, here: false, ready: false };
 
     const before = await bo.send('GET', `/${id}`);
     expect(before.json<Battle>().sea).toBeUndefined();
@@ -209,5 +213,138 @@ describe('battles', () => {
     now += 1;
     await restart();
     expect([count('battle'), count('entry'), count('player')]).toEqual([0, 0, 0]);
+  });
+
+  describe('live', () => {
+    /** Listens to the battle as the page does. */
+    class Listener {
+      views: Battle[] = [];
+      private readonly stop = new AbortController();
+      closed: Promise<unknown> = Promise.resolve();
+
+      async open(who: Visitor): Promise<this> {
+        const { port } = app.server.address() as { port: number };
+        const response = await fetch(`http://127.0.0.1:${port}/api/battles/${id}/events`, {
+          headers: { cookie: who.cookie }, signal: this.stop.signal,
+        });
+        expect(response.headers.get('content-type')).toBe('text/event-stream');
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        this.closed = (async () => {
+          let text = '';
+          for await (const part of response.body!.pipeThrough(new TextDecoderStream())) {
+            text += part;
+            const events = text.split('\n\n');
+            text = events.pop()!;
+            for (const event of events) if (event.startsWith('data: ')) this.views.push(JSON.parse(event.slice(6)) as Battle);
+          }
+        })().catch(() => undefined);
+        await this.until((view) => !!view);
+        return this;
+      }
+      close() {
+        this.stop.abort();
+        return this.closed;
+      }
+      until(test: (latest: Battle) => boolean) {
+        return vi.waitFor(() => expect(test(this.views.at(-1)!)).toBe(true));
+      }
+    }
+    const ready = (who: Visitor, yes = true) => who.ask('POST', `/${id}/ready`, { ready: yes });
+    let a: Listener;
+    let b: Listener;
+
+    beforeEach(async () => {
+      await app.listen({ host: '127.0.0.1', port: 0 });
+      ({ id, secret } = await anna.ask<MadeBattle>('POST', '', { name: 'Anna', level: 'calm', live: true }));
+      a = await new Listener().open(anna);
+      await join2();
+      b = await new Listener().open(bo);
+    });
+    afterEach(() => Promise.all([a.close(), b.close()]));
+
+    it('starts for both when both are ready, and shows how many people the other has', async () => {
+      await a.until((view) => view.other?.here === true);
+      expect(await anna.fail('POST', `/${id}/start`)).toBe('400 bad-request');
+      await ready(anna);
+      await b.until((view) => view.other?.ready === true && view.you.state === 'waiting');
+
+      const starting = await ready(bo);
+      expect(starting.you).toMatchObject({ state: 'starting', startsAt: now + COUNTDOWN });
+      expect(starting.sea).toBeUndefined();
+      await a.until((view) => view.you.startsAt === now + COUNTDOWN);
+      expect(await bo.fail('PUT', `/${id}/route`, { route: [] })).toBe('400 bad-request');
+
+      now += COUNTDOWN;
+      const { sea, you } = await anna.ask('GET', `/${id}`);
+      expect(you.endsAt).toBe(now + TIME_LIMIT);
+      await anna.ask('PUT', `/${id}/route`, { route: [3] });
+      await b.until((view) => view.other?.people === sea!.spots[3]!.people);
+      const { other } = b.views.at(-1)!;
+      expect(other).toEqual({ name: 'Anna', done: false, here: true, ready: true, people: other!.people });
+
+      await anna.ask('POST', `/${id}/done`, { route: [3] });
+      await bo.ask('POST', `/${id}/done`, { route: [] });
+      await a.until((view) => view.winner === 'you');
+      await b.until((view) => view.winner === 'other');
+    });
+
+    it('only counts as ready with the page open', async () => {
+      await ready(anna);
+      await a.close();
+      await b.until((view) => view.other?.here === false && !view.other.ready);
+      expect((await ready(bo)).you.state).toBe('waiting');
+      expect(await anna.fail('POST', `/${id}/ready`, { ready: true })).toBe('409 not-connected');
+
+      await ready(bo, false);
+      a = await new Listener().open(anna);
+      expect((await ready(anna)).you.state).toBe('waiting');
+      expect((await ready(bo)).you.state).toBe('starting');
+    });
+
+    it('gives the same two one rematch', async () => {
+      expect(await anna.fail('POST', `/${id}/rematch`)).toBe('400 bad-request');
+      await ready(anna);
+      await ready(bo);
+      now += COUNTDOWN + TIME_LIMIT + GRACE + 1;
+      const made = await bo.ask<{ id: string }>('POST', `/${id}/rematch`);
+      await a.until((view) => view.rematch === made.id);
+      expect(await anna.ask('POST', `/${id}/rematch`)).toEqual(made);
+      const next = await anna.ask('GET', `/${made.id}`);
+      expect(next).toMatchObject({ live: true, level: 'calm', you: { name: 'Anna', state: 'waiting' }, other: { name: 'Bo' } });
+    });
+
+    it('is closed to others, and ends when the server stops', async () => {
+      expect(await new Visitor().fail('GET', `/${id}/events`)).toBe('404 not-found');
+      await app.close();
+      await Promise.all([a.closed, b.closed]);
+    });
+
+    it('limits the connections of one player', async () => {
+      const more = await Promise.all(Array.from({ length: 9 }, () => new Listener().open(anna)));
+      expect(await anna.fail('GET', `/${id}/events`)).toBe('429 too-many-requests');
+      await Promise.all(more.map((one) => one.close()));
+    });
+  });
+
+  it('tells about changes that only time makes', async () => {
+    await join2();
+    const { you } = await anna.ask('POST', `/${id}/start`);
+    const store = new Store(db);
+    vi.useFakeTimers({ now });
+    try {
+      const player = store.battle(id)!.entries[1]!.player;
+      const response = Object.assign(new EventEmitter(), { write: vi.fn(), end: vi.fn() });
+      const live = new Live(store, Date.now);
+      live.connect(id, player, response as unknown as ServerResponse);
+      const last = () => JSON.parse((response.write.mock.lastCall![0] as string).slice(6)) as Battle;
+      expect(last().other?.done).toBe(false);
+      vi.advanceTimersByTime(you.endsAt! - now);
+      response.write('data: {}');
+      vi.advanceTimersByTime(GRACE + 100);
+      expect(last().other?.done).toBe(true);
+      live.close();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

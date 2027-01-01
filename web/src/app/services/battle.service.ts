@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import type { Battle, Battles, Invitation, MadeBattle, NewBattle } from '@rescue-boat/shared';
+import type { Battle, Battles, Invitation, MadeBattle, NewBattle, Rematch } from '@rescue-boat/shared';
 import { Route, makeSea, openSea, peopleOn, solve } from '@rescue-boat/shared/sea';
 import { ApiService, Problem, problemOf } from './api.service';
 import { Planner, Rival } from './planner';
@@ -20,9 +20,9 @@ export class BattleService extends Planner {
   /** How far the server's clock is ahead of this one. */
   private ahead = 0;
   private readonly time = signal(Date.now());
-  /** Counts the requests, so that a slow old answer doesn't replace a newer one. */
-  private asked = 0;
-  private shown = 0;
+  private events: EventSource | null = null;
+  private reconnecting: ReturnType<typeof setTimeout> | undefined;
+  private loading = false;
   private unsaved = false;
   private saving = false;
   private finishing = false;
@@ -37,10 +37,11 @@ export class BattleService extends Planner {
   readonly showRoute = signal<Rival['who'] | null>(null);
 
   readonly state = computed(() => this.battle()?.you.state);
-  /** Seconds left to plan. */
+  /** Seconds left to plan, or until a live race starts. */
   readonly left = computed(() => {
-    const endsAt = this.battle()?.you.endsAt ?? 0;
-    return Math.max(0, Math.ceil((endsAt - this.ahead - this.time()) / 1000));
+    const you = this.battle()?.you;
+    const end = you?.startsAt ?? you?.endsAt ?? 0;
+    return Math.max(0, Math.ceil((end - this.ahead - this.time()) / 1000));
   });
   override readonly locked = computed(() => this.state() !== 'playing' || this.left() === 0);
   readonly computerRoute = computed<Route>(() => (this.battle()?.winner ? solve(this.sea()) : []));
@@ -66,6 +67,7 @@ export class BattleService extends Planner {
     this.id = id;
     this.secret = secret;
     await this.load();
+    if (this.battle()) this.connect();
     if (this.problem() !== 'not-found' || !secret) return;
     // Not one of the players, or not yet
     await this.attempt(async () =>
@@ -78,10 +80,10 @@ export class BattleService extends Planner {
   }
 
   /** The address of the new battle, or nothing if it didn't work. */
-  async make(name: string, level: NewBattle['level']): Promise<string | undefined> {
+  async make(name: string, level: NewBattle['level'], live: boolean): Promise<string | undefined> {
     let address: string | undefined;
     await this.attempt(async () => {
-      const made = await this.api.send<MadeBattle>('POST', '/battles', { name, level });
+      const made = await this.api.send<MadeBattle>('POST', '/battles', { name, level, live });
       this.remember(name);
       const latest = Object.entries(this.links()).slice(-19);
       this.storage.write(LINKS_KEY, JSON.stringify(Object.fromEntries([...latest, [made.id, made.secret]])));
@@ -95,11 +97,46 @@ export class BattleService extends Planner {
       await this.ask('POST', '/join', { secret: this.secret, name });
       this.remember(name);
       this.invitation.set(null);
+      this.connect();
     });
   }
 
   async start(): Promise<void> {
     await this.attempt(() => this.ask('POST', '/start'));
+  }
+
+  /** For a live race. It starts when both are ready. */
+  async ready(ready: boolean): Promise<void> {
+    await this.attempt(() => this.ask('POST', '/ready', { ready }));
+  }
+
+  /** The address of the next battle between the same two, or nothing if it didn't work. */
+  async rematch(): Promise<string | undefined> {
+    let address: string | undefined;
+    await this.attempt(async () => {
+      address = `/battle/${(await this.api.send<Rematch>('POST', `/battles/${this.id}/rematch`)).id}`;
+    });
+    return address;
+  }
+
+  /** Gets every change as it happens, and first the latest. */
+  connect(): void {
+    this.disconnect();
+    const events = new EventSource(`/api/battles/${this.id}/events`);
+    this.events = events;
+    events.onmessage = ({ data }: MessageEvent<string>) => this.show(JSON.parse(data) as Battle);
+    events.onerror = () => {
+      // The browser tries again by itself, except after an error such as the 502 during a release
+      if (events.readyState !== EventSource.CLOSED) return;
+      this.reconnecting = setTimeout(() => this.connect(), 2 * RETRY_MS);
+    };
+  }
+
+  /** Also tells the friend that the player isn't here. */
+  disconnect(): void {
+    clearTimeout(this.reconnecting);
+    this.events?.close();
+    this.events = null;
   }
 
   /** Hands in the route. Keeps trying, as it is the last chance. */
@@ -124,18 +161,23 @@ export class BattleService extends Planner {
 
   /** Gets the latest from the server. */
   async load(): Promise<void> {
+    this.loading = true;
     try {
       await this.ask('GET', '');
       this.problem.set(null);
     } catch (e) {
       this.problem.set(problemOf(e));
     }
+    this.loading = false;
   }
 
-  /** To be called often while playing. Finishes when time is up. */
+  /** To be called often while a clock runs. Finishes when time is up. */
   tick(): void {
     this.time.set(Date.now());
-    if (this.state() === 'playing' && this.left() === 0) void this.finish();
+    if (this.left() > 0) return;
+    if (this.state() === 'playing') void this.finish();
+    // Normally the server has told already
+    if (this.state() === 'starting' && !this.loading) void this.load();
   }
 
   toggleRoute(who: Rival['who']): void {
@@ -170,14 +212,12 @@ export class BattleService extends Planner {
   }
 
   private async ask(method: 'GET' | 'POST', path: string, body?: object): Promise<void> {
-    const turn = ++this.asked;
-    const battle = await this.api.send<Battle>(method, `/battles/${this.id}${path}`, body);
-    if (turn < this.shown) return;
-    this.shown = turn;
-    this.show(battle);
+    this.show(await this.api.send<Battle>(method, `/battles/${this.id}${path}`, body));
   }
 
   private show(battle: Battle): void {
+    // Answers and events can overtake each other
+    if (battle.now < (this.battle()?.now ?? 0)) return;
     const { you, sea } = battle;
     this.ahead = battle.now - Date.now();
     this.time.set(Date.now());

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, effect, inject, input, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { BattleLevel, Battles } from '@rescue-boat/shared';
 import { SeaBoard } from '../board/sea-board';
@@ -8,7 +8,7 @@ import { LanguageService } from '../services/language.service';
 import { Planner } from '../services/planner';
 
 const LEVELS: readonly BattleLevel[] = ['calm', 'choppy', 'stormy'];
-/** How often to look for news while waiting for the friend. */
+/** How often to look for news about all battles. */
 const LOOK_MS = 10_000;
 
 /** Everything about battles: making one, accepting one, playing it and the result. */
@@ -20,7 +20,7 @@ const LOOK_MS = 10_000;
   providers: [BattleService, { provide: Planner, useExisting: BattleService }],
   host: { '(document:visibilitychange)': 'look()' },
 })
-export class BattleScreen implements OnInit {
+export class BattleScreen implements OnInit, OnDestroy {
   readonly id = input.required<string>();
   readonly game = inject(BattleService);
   private readonly language = inject(LanguageService);
@@ -28,6 +28,7 @@ export class BattleScreen implements OnInit {
 
   readonly levels = LEVELS;
   readonly level = signal<BattleLevel>('choppy');
+  readonly live = signal(false);
   readonly copied = signal(false);
   readonly canShare = typeof navigator.share === 'function';
 
@@ -45,13 +46,13 @@ export class BattleScreen implements OnInit {
 
   constructor() {
     effect((onCleanup) => {
-      if (this.game.state() !== 'playing') return;
+      const state = this.game.state();
+      if (state !== 'playing' && state !== 'starting') return;
       const timer = setInterval(() => this.game.tick(), 250);
       onCleanup(() => clearInterval(timer));
     });
     effect((onCleanup) => {
-      const battle = this.game.battle();
-      if (!battle || battle.winner || battle.you.state === 'playing') return;
+      if (this.id()) return;
       const timer = setInterval(() => this.look(), LOOK_MS);
       onCleanup(() => clearInterval(timer));
     });
@@ -62,22 +63,35 @@ export class BattleScreen implements OnInit {
     else void this.game.list();
   }
 
+  ngOnDestroy(): void {
+    this.game.disconnect();
+  }
+
   /** Gets news from the server, unless nobody is looking. */
   look(): void {
-    if (document.hidden) return;
-    if (!this.id()) void this.game.list();
-    else if (this.game.battle() && !this.game.battle()?.winner) void this.game.load();
+    if (!this.id()) {
+      if (!document.hidden) void this.game.list();
+    } else if (this.game.battle()) {
+      // A phone cuts the connection of a hidden page sooner or later, without saying so
+      if (document.hidden) this.game.disconnect();
+      else this.game.connect();
+    }
   }
 
   async make(event: Event, name: string): Promise<void> {
     event.preventDefault();
-    const address = await this.game.make(name.trim(), this.level());
+    const address = await this.game.make(name.trim(), this.level(), this.live());
     if (address) location.assign(address);
   }
 
   join(event: Event, name: string): void {
     event.preventDefault();
     void this.game.join(name.trim());
+  }
+
+  async rematch(): Promise<void> {
+    const address = await this.game.rematch();
+    if (address) location.assign(address);
   }
 
   async send(url: string): Promise<void> {
@@ -91,7 +105,7 @@ export class BattleScreen implements OnInit {
 
   statusOf(battle: Battles[number]): string {
     if (battle.winner) return { you: 'WON', other: 'LOST', nobody: 'DRAW' }[battle.winner];
-    return { ready: 'TURN', playing: 'PLAYING', done: 'WAIT' }[battle.you.state];
+    return { waiting: battle.live ? 'LIVE' : 'TURN', starting: 'PLAYING', playing: 'PLAYING', done: 'WAIT' }[battle.you.state];
   }
 
   clock(seconds: number): string {

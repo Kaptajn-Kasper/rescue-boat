@@ -9,13 +9,13 @@ Built and deployed by the shared pipeline in the
 ## Repository structure
 
 - `docs/architecture.md` — how the game is built and hosted, for outsiders; update it when a change makes it wrong
-- `docs/battles.md` — design for playing against a friend by link; decisions, rules and order of work. Read it before working on battles, and update it when a change makes it wrong
+- `docs/battles.md` — design for playing against a friend by link; decisions and rules. Read it before working on battles, and update it when a change makes it wrong
 - `shared/src/sea.ts` — the rules: makes a sea from a seed, measures routes, plays as the computer; for both browser and server
 - `shared/src/index.ts` — API schemas (TypeBox); the web app only imports types from it, to stay small
 - `server/src/app.ts` — Fastify: API, headers and the built Angular app
 - `server/src/db/` — all database code (`node:sqlite`, plain SQL)
 - `server/migrations/` — database changes; read its README before adding one
-- `server/src/routes.ts` — the API for battles; `server/src/battles.ts` decides the result and what each player may see
+- `server/src/routes.ts` — the API for battles; `server/src/battles.ts` decides the result and what each player may see; `server/src/live.ts` tells browsers about changes as they happen
 - `web/src/app/screens/` — `solo` and `battle`, chosen by address in `app.ts`; they share `screen.scss`
 - `web/src/app/services/planner.ts` — planning a route: undo, fuel and messages. The base of the next two, and all the board knows
 - `web/src/app/services/game.service.ts` — a solo game: sailing, and the computer's route

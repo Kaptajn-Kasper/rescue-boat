@@ -1,7 +1,6 @@
 # Battles: design
 
-Status: agreed. Steps 1 and 2 of the [order of work](#order-of-work) are built: everything but
-the live race.
+Status: built.
 
 ## What it is
 
@@ -63,7 +62,7 @@ be prevented, and is acceptable between friends. It is why there is no leaderboa
 stateDiagram-v2
     [*] --> Waiting: made, link sent
     Waiting --> Ready: friend joins
-    Ready --> Playing: live, both press Ready, 5 second countdown
+    Ready --> Playing: live, both press Ready with the page open, 5 second countdown
     Waiting --> Playing: play when you like, first player starts
     Ready --> Playing: play when you like, first player starts
     Playing --> Finished: both done, or out of time
@@ -78,6 +77,11 @@ stateDiagram-v2
   seconds late still counts, to allow for slow connections.
 - **Every update has the whole state** the player may see. After a lost connection the browser
   just gets the latest, so there are no missed messages to catch up on.
+- **Ready only counts while the player has the page open.** Otherwise a race could start without
+  them. Who is here is the only thing kept in memory, so after a restart they press it again. A
+  phone that suddenly loses its connection can count as here for a little while.
+- After a battle, either player can ask for a **rematch**. That is a new battle between the same
+  two, with a new sea, and needs no link.
 - The page also reconnects when it is shown again, as phones cut connections in the background.
 
 ## Data
@@ -85,10 +89,8 @@ stateDiagram-v2
 | Table | Contents |
 |---|---|
 | `player` | Hash of the cookie's secret |
-| `battle` | The sea, hash of the link's secret, when it was made |
+| `battle` | The sea, live or not, hash of the link's secret, when it was made, and its rematch |
 | `entry` | Battle + player: nickname, started, done, and the latest route |
-
-The live race adds whether a battle is live, and who is ready.
 
 **The whole sea is saved, not only its seed.** A later change to `sea.ts` then can't change a
 battle that is under way.
@@ -105,13 +107,12 @@ There are no backups. Rebuilding the server loses the battles.
 | `POST /api/battles/:id/look` | Who sent the link, with its secret. Doesn't join |
 | `POST /api/battles/:id/join` | Join, with the link's secret |
 | `GET /api/battles/:id` | The state |
-| `GET /api/battles/:id/events` | The state, sent again at every change (live race, not built) |
-| `POST /api/battles/:id/ready` | Ready for a live race (not built) |
+| `GET /api/battles/:id/events` | The state, sent again at every change |
+| `POST /api/battles/:id/ready` | Ready for a live race, or not after all |
 | `POST /api/battles/:id/start` | Start your own clock in *Play when you like* |
 | `PUT /api/battles/:id/route` | Save the route |
 | `POST /api/battles/:id/done` | Finish early, with the last route |
-
-Until the live race is built, the page asks for news every 10 seconds while waiting.
+| `POST /api/battles/:id/rematch` | A new battle between the same two |
 
 ## Security
 
@@ -135,17 +136,3 @@ Until the live race is built, the page asks for news every 10 seconds while wait
   reconnects. The server must close the open connections itself when it stops, or stopping hangs.
 - A prototype with 1,000 open connections and 190 saved routes a second used 65 MB of memory and
   7% of a processor core. That was on a test machine and without Caddy, so only a rough guide.
-
-## Order of work
-
-Each step can go to prod by itself.
-
-1. **Server:** in the infrastructure repo, the volume, memory, `ORIGIN` and health check. Then
-   here, `web/`, `server/` and `shared/` as in home-keeper, with Node instead of nginx. The game
-   is unchanged. **The infrastructure change must be applied first**, or the release fails and
-   is rolled back.
-2. **Play when you like:** nickname, link, clock, result and deleting old battles.
-3. **Live race:** ready, countdown, live updates, reconnecting, and a rematch button.
-
-Steps 1 and 2 also change `architecture.md`, `README.md` and `CLAUDE.md`, which say that the
-game has no server.

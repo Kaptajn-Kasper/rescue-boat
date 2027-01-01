@@ -49,6 +49,8 @@ There are two screens: one for playing alone, and one for battles.
 - **Seeing the computer's route locks the daily result.** You can keep playing that sea, but
   it no longer counts.
 - **Results stay on the device.** They don't follow you to another phone.
+- **Live races use a connection that stays open**, where the server tells about every change. If
+  it is cut, the browser connects again and gets the latest.
 - **The server judges battles.** It keeps the time, and works out the scores from the routes
   with the same rules as the browser.
 

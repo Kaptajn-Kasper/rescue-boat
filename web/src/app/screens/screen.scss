@@ -146,6 +146,10 @@ form {
 
   .levels {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    &.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }
 
@@ -163,6 +167,27 @@ form {
   &.soon strong {
     text-decoration: underline;
     text-underline-offset: 6px;
+  }
+}
+
+.countdown {
+  font-size: 96px;
+  line-height: 1.2;
+  font-weight: var(--kk-font-weight-bold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.friend-now {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--kk-space-3);
+  padding: var(--kk-space-2) var(--kk-space-3);
+  border-radius: var(--kk-radius-md);
+  background: var(--soft);
+
+  strong {
+    white-space: nowrap;
   }
 }
 
