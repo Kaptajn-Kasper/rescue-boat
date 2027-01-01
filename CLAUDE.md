@@ -8,6 +8,7 @@ Built and deployed by the shared pipeline in the
 ## Repository structure
 
 - `docs/architecture.md` — how the game is built and hosted, for outsiders; update it when a change makes it wrong
+- `docs/battles.md` — design for playing against a friend by link; proposed, not built
 - `src/app/game/sea.ts` — the rules: makes a sea from a seed, measures routes, plays as the computer; no Angular
 - `src/app/services/game.service.ts` — the game being played: route, undo, phases and messages
 - `src/app/services/daily.service.ts` — daily results and days in a row; saved in the browser
