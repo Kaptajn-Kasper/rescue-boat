@@ -17,6 +17,11 @@
       </button>
       }
     </div>
+    <div class="levels two" role="group" [attr.aria-label]="'BATTLE.WHEN' | translate">
+      <button type="button" [attr.aria-pressed]="!live()" (click)="live.set(false)">{{ 'BATTLE.ANYTIME' | translate }}</button>
+      <button type="button" [attr.aria-pressed]="live()" (click)="live.set(true)">{{ 'BATTLE.LIVE' | translate }}</button>
+    </div>
+    <p class="small">{{ (live() ? 'BATTLE.LIVE_TEXT' : 'BATTLE.ANYTIME_TEXT') | translate }}</p>
     <button class="primary" [disabled]="game.busy()">{{ 'BATTLE.MAKE' | translate }}</button>
   </form>
 
@@ -40,7 +45,7 @@
 
   @if (game.invitation(); as invitation) {
   <h2>{{ 'BATTLE.INVITED' | translate: { name: invitation.from } }}</h2>
-  <p>{{ 'BATTLE.INVITED_TEXT' | translate }}</p>
+  <p>{{ (invitation.live ? 'BATTLE.INVITED_LIVE' : 'BATTLE.INVITED_TEXT') | translate }}</p>
   <p>{{ 'BATTLE.SEA' | translate: { level: ('LEVEL.' + invitation.level | translate) } }}</p>
   <form (submit)="join($event, name.value)">
     <label class="field">
@@ -71,17 +76,28 @@
   }
 
   @switch (battle.you.state) {
-  @case ('ready') {
+  @case ('waiting') {
   <h2>
     {{ battle.other ? ('BATTLE.AGAINST' | translate: { name: battle.other.name }) : ('BATTLE.NO_FRIEND' | translate) }}
   </h2>
   <p>{{ 'BATTLE.SEA' | translate: { level: ('LEVEL.' + battle.level | translate) } }}</p>
+  }
+  @case ('starting') {
+  <h2>{{ 'BATTLE.AGAINST' | translate: { name: battle.other!.name } }}</h2>
+  <p>{{ 'BATTLE.STARTING' | translate }}</p>
+  <p class="countdown" role="timer">{{ game.left() }}</p>
   }
   @case ('playing') {
   <div class="clock" [class.soon]="game.left() <= 30">
     <span>{{ 'BATTLE.LEFT' | translate }}</span>
     <strong role="timer">{{ clock(game.left()) }}</strong>
   </div>
+  @if (battle.live && battle.other; as other) {
+  <p class="friend-now">
+    <span>{{ (other.done ? 'BATTLE.FRIEND_DONE' : 'BATTLE.FRIEND_NOW') | translate: { name: other.name } }}</span>
+    <strong>{{ peopleText(other.people ?? 0) }}</strong>
+  </p>
+  }
   <p class="message" role="status">
     {{ game.problem() === 'offline' ? ('BATTLE.OFFLINE' | translate) : ('SAY.' + game.message() | translate) }}
   </p>
@@ -121,15 +137,28 @@
       <button type="button" [attr.aria-pressed]="game.showRoute() === 'computer'" (click)="game.toggleRoute('computer')">
         {{ (game.showRoute() === 'computer' ? 'RESULT.HIDE' : 'RESULT.SHOW') | translate }}
       </button>
-      <a class="button primary" href="/battle">{{ 'BATTLE.AGAIN' | translate }}</a>
+      @if (battle.rematch) {
+      <a class="button primary" [href]="'/battle/' + battle.rematch">{{ 'BATTLE.TO_REMATCH' | translate }}</a>
+      } @else {
+      <button type="button" class="primary" [disabled]="game.busy()" (click)="rematch()">{{ 'BATTLE.REMATCH' | translate }}</button>
+      }
     </div>
+    @if (battle.rematch) {
+    <p role="status">{{ 'BATTLE.REMATCH_TEXT' | translate }}</p>
+    }
     } @else {
     <h2>
       {{ battle.other ? ('BATTLE.WAITING' | translate: { name: battle.other.name }) : ('BATTLE.WAITING_ANYONE' | translate) }}
     </h2>
     <p>
-      {{ 'BATTLE.WAITING_TEXT' | translate: { people: peopleText(battle.you.result!.people), time: clock(battle.you.result!.time) } }}
+      {{ (battle.live ? 'BATTLE.WAITING_LIVE' : 'BATTLE.WAITING_TEXT') | translate: { people: peopleText(battle.you.result!.people), time: clock(battle.you.result!.time) } }}
     </p>
+    @if (battle.live && battle.other; as other) {
+    <p class="friend-now">
+      <span>{{ 'BATTLE.FRIEND_NOW' | translate: { name: other.name } }}</span>
+      <strong>{{ peopleText(other.people ?? 0) }}</strong>
+    </p>
+    }
     }
   </section>
   }
@@ -148,7 +177,23 @@
   </section>
   }
 
-  @if (battle.you.state === 'ready') {
+  @if (battle.you.state === 'waiting' && battle.live) {
+  <section class="result" aria-live="polite">
+    @if (battle.other; as other) {
+    <p>
+      {{ (!other.here ? 'BATTLE.FRIEND_AWAY' : other.ready ? 'BATTLE.FRIEND_READY' : 'BATTLE.FRIEND_HERE') | translate: { name: other.name } }}
+    </p>
+    }
+    <p>{{ (battle.other ? 'BATTLE.LIVE_READY' : 'BATTLE.LIVE_WAIT') | translate }}</p>
+    @if (battle.other) {
+    <button type="button" [class.primary]="!battle.you.ready" [disabled]="game.busy()" (click)="game.ready(!battle.you.ready)">
+      {{ (battle.you.ready ? 'BATTLE.NOT_READY' : 'BATTLE.IM_READY') | translate }}
+    </button>
+    }
+  </section>
+  }
+
+  @if (battle.you.state === 'waiting' && !battle.live) {
   <section class="result">
     <h2>{{ 'BATTLE.READY' | translate }}</h2>
     <p>{{ 'BATTLE.READY_TEXT' | translate }}</p>
@@ -165,7 +210,7 @@
   }
   }
 
-  @if (game.state() !== 'playing') {
+  @if (game.state() !== 'playing' && game.state() !== 'starting') {
   <nav>
     @if (id()) {
     <a href="/battle">{{ 'BATTLE.ALL' | translate }}</a>

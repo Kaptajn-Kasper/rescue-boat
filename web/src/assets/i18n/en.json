@@ -73,7 +73,7 @@
   "BATTLE": {
     "CHALLENGE": "Challenge a friend",
     "TITLE": "Battle a friend",
-    "INTRO": "Send a link to a friend. You get the same sea and 3 minutes each, whenever it suits you. Whoever rescues most people wins.",
+    "INTRO": "Send a link to a friend. You get the same sea and 3 minutes. Whoever rescues most people wins.",
     "NAME": "Your name",
     "LEVEL": "Choose a sea",
     "MAKE": "Make a battle",
@@ -107,7 +107,6 @@
     "TIME": "Time: you {{you}}, {{name}} {{other}}.",
     "SHOW": "Show the route by {{name}}",
     "HIDE": "Hide the route by {{name}}",
-    "AGAIN": "New battle",
     "ALL": "All battles",
     "SOLO": "Play alone",
     "STATUS": {
@@ -116,8 +115,29 @@
       "WAIT": "Waiting",
       "WON": "Won",
       "LOST": "Lost",
-      "DRAW": "Draw"
-    }
+      "DRAW": "Draw",
+      "LIVE": "Live"
+    },
+    "WHEN": "When do you want to play?",
+    "ANYTIME": "Any time",
+    "LIVE": "Live",
+    "ANYTIME_TEXT": "You each start your own clock when you have time.",
+    "LIVE_TEXT": "You start at the same time, and see how many people the other has on their route.",
+    "INVITED_LIVE": "You get the same sea and 3 minutes, and start at the same time. Whoever rescues most people wins.",
+    "LIVE_WAIT": "Keep this page open. When your friend has accepted, you can both press I'm ready.",
+    "LIVE_READY": "When you are both ready, you start after 5 seconds. You get 3 minutes. If you rescue equally many, the fastest wins.",
+    "IM_READY": "I'm ready",
+    "NOT_READY": "Wait a moment",
+    "FRIEND_AWAY": "{{name}} doesn't have the page open right now.",
+    "FRIEND_HERE": "{{name}} is here, but not ready yet.",
+    "FRIEND_READY": "{{name}} is ready!",
+    "STARTING": "Get ready! You start in",
+    "FRIEND_NOW": "{{name}} right now",
+    "FRIEND_DONE": "{{name}} is done",
+    "WAITING_LIVE": "You rescued {{people}} in {{time}}. The result comes here as soon as you are both done.",
+    "REMATCH": "Rematch",
+    "TO_REMATCH": "To the rematch",
+    "REMATCH_TEXT": "The rematch is ready: a new sea for the two of you."
   },
   "ERROR": {
     "bad-request": "That didn't work. Reload the page and try again.",
@@ -127,6 +147,7 @@
     "not-found": "The battle isn't here. It may have been deleted, or you are playing it in another browser.",
     "time-up": "Time is up.",
     "too-many-requests": "That was a bit fast. Wait a moment and try again.",
-    "offline": "No connection. Try again."
+    "offline": "No connection. Try again.",
+    "not-connected": "No connection right now. Try again in a moment."
   }
 }

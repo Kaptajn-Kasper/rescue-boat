@@ -13,6 +13,8 @@ export interface BattleRecord {
   id: string;
   linkHash: string;
   sea: SavedSea;
+  live: boolean;
+  rematch: string | null;
   /** The one who made the battle comes first. */
   entries: EntryRecord[];
 }
@@ -50,10 +52,10 @@ export class Store {
     this.run('INSERT INTO player (id, secret_hash) VALUES (?, ?)', id, secretHash);
   }
 
-  addBattle(id: string, linkHash: string, sea: SavedSea, now: number): void {
+  addBattle(id: string, linkHash: string, sea: SavedSea, live: boolean, now: number): void {
     const { seed, level, fuel, spots } = sea;
     const saved = JSON.stringify({ seed, level, fuel, spots });
-    this.run('INSERT INTO battle (id, link_hash, sea, created_at) VALUES (?, ?, ?, ?)', id, linkHash, saved, now);
+    this.run('INSERT INTO battle (id, link_hash, sea, live, created_at) VALUES (?, ?, ?, ?, ?)', id, linkHash, saved, Number(live), now);
   }
 
   addEntry(battle: string, place: 1 | 2, player: string, name: string): void {
@@ -61,7 +63,7 @@ export class Store {
   }
 
   battle(id: string): BattleRecord | undefined {
-    const row = this.all('SELECT link_hash, sea FROM battle WHERE id = ?', id)[0];
+    const row = this.all('SELECT link_hash, sea, live, rematch_id FROM battle WHERE id = ?', id)[0];
     if (!row) return undefined;
     const entries = this.all('SELECT * FROM entry WHERE battle_id = ? ORDER BY place', id).map((entry) => ({
       player: entry['player_id'] as string,
@@ -70,7 +72,14 @@ export class Store {
       doneAt: entry['done_at'] as number | null,
       route: JSON.parse(entry['route'] as string) as Route,
     }));
-    return { id, linkHash: row['link_hash'] as string, sea: JSON.parse(row['sea'] as string) as SavedSea, entries };
+    return {
+      id,
+      linkHash: row['link_hash'] as string,
+      sea: JSON.parse(row['sea'] as string) as SavedSea,
+      live: row['live'] === 1,
+      rematch: row['rematch_id'] as string | null,
+      entries,
+    };
   }
 
   /** Newest first. */
@@ -82,11 +91,16 @@ export class Store {
     ).map((row) => this.battle(row['id'] as string)!);
   }
 
-  start(battle: string, player: string, now: number): void {
+  /** `time` can be a little ahead, for a countdown. */
+  start(battle: string, player: string, time: number): void {
     this.run(
       'UPDATE entry SET started_at = ? WHERE battle_id = ? AND player_id = ? AND started_at IS NULL',
-      now, battle, player
+      time, battle, player
     );
+  }
+
+  setRematch(battle: string, rematch: string): void {
+    this.run('UPDATE battle SET rematch_id = ? WHERE id = ?', rematch, battle);
   }
 
   saveRoute(battle: string, player: string, route: Route, doneAt: number | null): void {

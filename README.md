@@ -8,8 +8,8 @@ English.
 - Three practice levels with as many seas as you like
 - Tap people to add them to the route, or drag the route onto someone to fit them in
 - Results are saved in the browser. There are no accounts
-- Challenge a friend with a link: the same sea and 3 minutes each, whenever it suits you.
-  [docs/battles.md](docs/battles.md) has the rules and what is coming
+- Challenge a friend with a link: the same sea and 3 minutes each, live or whenever it suits
+  you. [docs/battles.md](docs/battles.md) has the rules
 
 The puzzle is known as the *orienteering problem*. The idea comes from earlier work on
 [planning search and rescue routes for drones](https://github.com/Rosenkrands/sar-path-planning).

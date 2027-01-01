@@ -73,7 +73,7 @@
   "BATTLE": {
     "CHALLENGE": "Udfordr en ven",
     "TITLE": "Kamp mod en ven",
-    "INTRO": "Send et link til en ven. I får det samme hav og 3 minutter hver, når det passer jer. Den, der redder flest, vinder.",
+    "INTRO": "Send et link til en ven. I får det samme hav og 3 minutter. Den, der redder flest, vinder.",
     "NAME": "Dit navn",
     "LEVEL": "Vælg et hav",
     "MAKE": "Lav en kamp",
@@ -107,7 +107,6 @@
     "TIME": "Tid: du {{you}}, {{name}} {{other}}.",
     "SHOW": "Vis ruten fra {{name}}",
     "HIDE": "Skjul ruten fra {{name}}",
-    "AGAIN": "Ny kamp",
     "ALL": "Alle kampe",
     "SOLO": "Spil alene",
     "STATUS": {
@@ -116,8 +115,29 @@
       "WAIT": "Venter",
       "WON": "Vundet",
       "LOST": "Tabt",
-      "DRAW": "Uafgjort"
-    }
+      "DRAW": "Uafgjort",
+      "LIVE": "Samtidig"
+    },
+    "WHEN": "Hvornår vil I spille?",
+    "ANYTIME": "Når det passer",
+    "LIVE": "Samtidig",
+    "ANYTIME_TEXT": "I starter hver jeres ur, når I har tid.",
+    "LIVE_TEXT": "I starter på samme tid og ser undervejs, hvor mange den anden har på sin rute.",
+    "INVITED_LIVE": "I får det samme hav og 3 minutter, og I starter på samme tid. Den, der redder flest, vinder.",
+    "LIVE_WAIT": "Hold siden åben. Når din ven har taget imod, kan I begge trykke på Jeg er klar.",
+    "LIVE_READY": "Når I begge er klar, starter I efter 5 sekunder. I får 3 minutter. Står I lige, vinder den hurtigste.",
+    "IM_READY": "Jeg er klar",
+    "NOT_READY": "Vent lidt alligevel",
+    "FRIEND_AWAY": "{{name}} har ikke siden åben lige nu.",
+    "FRIEND_HERE": "{{name}} er her, men er ikke klar endnu.",
+    "FRIEND_READY": "{{name}} er klar!",
+    "STARTING": "Gør dig klar! I starter om",
+    "FRIEND_NOW": "{{name}} lige nu",
+    "FRIEND_DONE": "{{name}} er færdig",
+    "WAITING_LIVE": "Du reddede {{people}} på {{time}}. Resultatet kommer her, så snart I begge er færdige.",
+    "REMATCH": "Revanche",
+    "TO_REMATCH": "Til revanchen",
+    "REMATCH_TEXT": "Revanchen er klar: et nyt hav til jer to."
   },
   "ERROR": {
     "bad-request": "Det gik ikke. Genindlæs siden, og prøv igen.",
@@ -127,6 +147,7 @@
     "not-found": "Kampen findes ikke her. Den kan være slettet, eller også spiller du den i en anden browser.",
     "time-up": "Tiden er gået.",
     "too-many-requests": "Det gik lidt stærkt. Vent lidt, og prøv igen.",
-    "offline": "Ingen forbindelse. Prøv igen."
+    "offline": "Ingen forbindelse. Prøv igen.",
+    "not-connected": "Ingen forbindelse lige nu. Prøv igen om et øjeblik."
   }
 }
