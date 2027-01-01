@@ -1,0 +1,75 @@
+// The page has the same colour as the background of the logo, in light and in dark.
+:root {
+  --page: var(--kk-color-brand-teal-200);
+  --ink: var(--kk-color-brand-teal-900);
+  --soft: color-mix(in srgb, var(--ink) 20%, transparent);
+  --you: var(--kk-color-brand-white);
+  --computer: var(--kk-color-brand-purple-700);
+
+  @media (prefers-color-scheme: dark) {
+    --page: var(--kk-color-brand-teal-850);
+    --ink: var(--kk-color-brand-slate-100);
+    --computer: var(--kk-color-brand-purple-200);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  font-family: var(--kk-font-family-brand);
+  font-size: var(--kk-text-body-size);
+  line-height: var(--kk-text-body-line-height);
+  color: var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+button {
+  min-height: 44px;
+  padding: var(--kk-space-2) var(--kk-space-4);
+  border: 1.5px solid var(--kk-color-primary);
+  border-radius: var(--kk-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--kk-font-weight-semibold);
+  cursor: pointer;
+  touch-action: manipulation;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: var(--soft);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &.primary,
+  &[aria-pressed='true'] {
+    background: var(--kk-color-primary);
+    color: var(--kk-color-on-primary);
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--kk-color-primary);
+      }
+    }
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}

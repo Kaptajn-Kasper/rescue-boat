@@ -1,0 +1,72 @@
+{
+  "TITLE": "Bring dem hjem",
+  "LANGUAGE": "Switch to English",
+  "LEVEL": {
+    "LABEL": "Vælg et hav",
+    "today": "Dagens",
+    "calm": "Rolig",
+    "choppy": "Frisk",
+    "stormy": "Storm"
+  },
+  "COUNT": {
+    "planning": {
+      "ONE": "person på din rute",
+      "MANY": "personer på din rute"
+    },
+    "sailing": {
+      "ONE": "person om bord",
+      "MANY": "personer om bord"
+    },
+    "home": {
+      "ONE": "person reddet",
+      "MANY": "personer reddet"
+    }
+  },
+  "PEOPLE": {
+    "ONE": "{{n}} person",
+    "MANY": "{{n}} personer"
+  },
+  "FUEL": "Brændstof til {{n}} sømil mere",
+  "SEA": "Havet med havnen nederst",
+  "ring": "Redningskrans",
+  "raft": "Redningsflåde",
+  "boat": "Synkende båd",
+  "SPOT": "{{kind}}, {{people}}",
+  "SPOT_FAR": "{{kind}}, {{people}}, for langt væk som sidste stop",
+  "SAY": {
+    "HELP": "Tryk på folk i den rækkefølge, du vil nå dem, og kom hjem, før brændstoffet slipper op. Tallene viser, hvor mange der venter.",
+    "KEPT": "Din rute fra tidligere er her stadig.",
+    "START": "Tryk på nogen for at begynde din rute. Tryk igen for at tage dem af.",
+    "TIP": "Træk en del af ruten hen på nogen for at få dem med dér.",
+    "FITS": "For langt som sidste stop, men de kan nås tidligere: Træk en del af ruten hen på dem.",
+    "NO_FUEL": "Der er ikke brændstof nok til også at nå dem. Tryk på nogen på ruten for at tage dem af først.",
+    "TOO_FAR": "For langt. Så når du ikke hjem.",
+    "DRAG": "Træk hen på nogen for at få dem med.",
+    "DROP": "Slip for at samle dem op her.",
+    "SAILING": "Båden er på vej.",
+    "HOME": "Tilbage i havn. Du kan ændre ruten og sejle igen.",
+    "COMPUTER": "Computerens rute er den stiplede lilla linje."
+  },
+  "SAIL": "Sejl ud",
+  "SKIP": "Spring frem",
+  "IMPROVE": "Forbedr min rute",
+  "UNDO": "Fortryd",
+  "CLEAR": "Ryd",
+  "NEW": "Nyt hav",
+  "RESULT": {
+    "BEAT": "Du slog computeren!",
+    "MATCH": "Du gjorde det lige så godt som computeren!",
+    "CLOSE": "Så tæt på, kaptajn",
+    "GOOD": "Godt arbejde, kaptajn",
+    "SAFE": "Alle om bord er i sikkerhed",
+    "YOU": "Dig",
+    "COMPUTER": "Computeren",
+    "MORE": "Der findes en rute, som redder {{n}} mere.",
+    "SHOW": "Vis computerens rute",
+    "HIDE": "Skjul computerens rute",
+    "BEST": "Dit bedste i dag: {{people}}.",
+    "STREAK": "Du har spillet {{n}} dage i træk.",
+    "LOCKS": "Når du ser computerens rute, låses dit resultat for i dag.",
+    "LOCKED": "Nye forsøg tæller ikke, fordi du har set computerens rute."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "TITLE": "Bring them home",
+  "LANGUAGE": "Skift til dansk",
+  "LEVEL": {
+    "LABEL": "Choose a sea",
+    "today": "Today",
+    "calm": "Calm",
+    "choppy": "Choppy",
+    "stormy": "Stormy"
+  },
+  "COUNT": {
+    "planning": {
+      "ONE": "person on your route",
+      "MANY": "people on your route"
+    },
+    "sailing": {
+      "ONE": "person on board",
+      "MANY": "people on board"
+    },
+    "home": {
+      "ONE": "person rescued",
+      "MANY": "people rescued"
+    }
+  },
+  "PEOPLE": {
+    "ONE": "{{n}} person",
+    "MANY": "{{n}} people"
+  },
+  "FUEL": "Fuel for {{n}} more nautical miles",
+  "SEA": "The sea, with the harbour at the bottom",
+  "ring": "Life ring",
+  "raft": "Raft",
+  "boat": "Sinking boat",
+  "SPOT": "{{kind}}, {{people}}",
+  "SPOT_FAR": "{{kind}}, {{people}}, too far as your last stop",
+  "SAY": {
+    "HELP": "Tap people in the order you want to reach them, and get back before the fuel runs out. Numbers show how many are waiting.",
+    "KEPT": "Your route from earlier is still here.",
+    "START": "Tap someone to begin your route. Tap them again to take them off.",
+    "TIP": "Drag any part of your route onto someone to fit them in there.",
+    "FITS": "Too far as your last stop, but they fit in earlier: drag a part of your route onto them.",
+    "NO_FUEL": "Not enough fuel to reach them as well. Tap someone on your route to take them off first.",
+    "TOO_FAR": "Too far. You wouldn't get home.",
+    "DRAG": "Drag onto someone to fit them in.",
+    "DROP": "Let go to pick them up here.",
+    "SAILING": "Under way.",
+    "HOME": "Back in harbour. You can change your route and sail again.",
+    "COMPUTER": "The computer's route is the dashed purple line."
+  },
+  "SAIL": "Set sail",
+  "SKIP": "Skip ahead",
+  "IMPROVE": "Improve my route",
+  "UNDO": "Undo",
+  "CLEAR": "Clear",
+  "NEW": "New sea",
+  "RESULT": {
+    "BEAT": "You beat the computer!",
+    "MATCH": "You matched the computer!",
+    "CLOSE": "So close, Captain",
+    "GOOD": "Good work, Captain",
+    "SAFE": "Everyone aboard is safe",
+    "YOU": "You",
+    "COMPUTER": "Computer",
+    "MORE": "There is a route that rescues {{n}} more.",
+    "SHOW": "Show the computer's route",
+    "HIDE": "Hide the computer's route",
+    "BEST": "Your best today: {{people}}.",
+    "STREAK": "You have played {{n}} days in a row.",
+    "LOCKS": "Showing the computer's route locks your result for today.",
+    "LOCKED": "New tries don't count, because you have seen the computer's route."
+  }
+}

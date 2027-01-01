@@ -1,0 +1,64 @@
+<svg
+  #svg
+  viewBox="0 0 100 116"
+  role="group"
+  [attr.aria-label]="'SEA' | translate"
+  (pointerdown)="press($event)"
+  (touchstart)="holdPage($event)"
+  (pointermove)="move($event)"
+  (pointerup)="release($event)"
+  (pointercancel)="cancel()"
+>
+  <g app-scenery></g>
+
+  <g class="lines">
+    <path class="route-edge" [attr.d]="path()"></path>
+    <path class="route" [attr.d]="path()"></path>
+    <path class="way-home" [attr.d]="wayHome()"></path>
+    <path class="computer-edge" [attr.d]="computerPath()"></path>
+    <path class="computer" [attr.d]="computerPath()"></path>
+  </g>
+
+  @for (spot of spots(); track spot.id) {
+  @if (spot.onRoute) {
+  <circle class="stop" [attr.cx]="spot.x" [attr.cy]="spot.y" r="6.2"></circle>
+  }
+  }
+
+  @for (spot of spots(); track spot.id) {
+  <g
+    class="spot"
+    role="button"
+    tabindex="0"
+    [class.far]="spot.far"
+    [class.rescued]="spot.rescued"
+    [class.on-route]="spot.onRoute"
+    [attr.transform]="'translate(' + spot.x + ' ' + spot.y + ')'"
+    [attr.aria-pressed]="spot.onRoute"
+    [attr.aria-label]="(spot.far ? 'SPOT_FAR' : 'SPOT') | translate: {
+      kind: (spot.kind | translate),
+      people: ('PEOPLE.' + (spot.people === 1 ? 'ONE' : 'MANY') | translate: { n: spot.people })
+    }"
+    (keydown.enter)="game.toggle(spot.id)"
+    (keydown.space)="game.toggle(spot.id); $event.preventDefault()"
+  >
+    <circle class="focus" r="7"></circle>
+    <use [attr.href]="'#' + spot.kind" x="-4.4" y="-4.8" width="8.8" height="8.8"></use>
+    <rect x="1.5" y="1.4" width="5.6" height="5.4" rx="2.7"></rect>
+    <text x="4.3" y="5.75">{{ spot.people }}</text>
+  </g>
+  }
+
+  @if (pulled(); as pulled) {
+  <g class="pulled" [class.too-far]="pulled.tooFar">
+    <path [attr.d]="pulled.path"></path>
+    @if (pulled.target; as target) {
+    <circle [attr.cx]="target.x" [attr.cy]="target.y" r="7"></circle>
+    }
+  </g>
+  }
+
+  <g class="boat" [attr.transform]="'translate(' + boat().x + ' ' + boat().y + ')'">
+    <use href="#rescue-boat" x="-5" y="-5" width="10" height="10" [attr.transform]="'scale(' + boat().heading + ' 1)'"></use>
+  </g>
+</svg>

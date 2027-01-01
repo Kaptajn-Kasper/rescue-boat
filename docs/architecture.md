@@ -1,0 +1,62 @@
+# How Rescue Boat is built and hosted
+
+## At a glance
+
+You plan a route for a rescue boat, and the game compares it with the computer's. It is a
+website that runs entirely in the browser: there are no user accounts, no database and no
+server-side code. It makes no requests to other sites.
+
+```mermaid
+flowchart TB
+    browser["<b>Browser</b><br/>Runs the whole game (Angular), the computer player too<br/>Keeps results and language on the device"]
+    subgraph server["One Hetzner server with Docker"]
+        caddy["<b>Caddy</b><br/>Handles HTTPS and sends each address to the right copy"]
+        dev["<b>dev</b><br/>For trying out a change<br/>Password required"]
+        preprod["<b>preprod</b><br/>Last stop before prod<br/>Password required"]
+        prod["<b>prod</b><br/>The real game<br/>Open to everyone"]
+    end
+    github["<b>GitHub</b><br/>Tests every change, builds the game and releases it"]
+
+    browser -->|asks for the game's files| caddy
+    caddy --> dev & preprod & prod
+    github -->|new versions| server
+```
+
+## Inside the game
+
+There is one screen.
+
+| Part | What it does |
+|---|---|
+| `sea.ts` | The rules: makes a sea, measures routes and plays as the computer |
+| `GameService` | The game being played: the route, the fuel and the result |
+| `DailyService` | Remembers the daily results |
+| `SeaBoard` | Draws the sea, handles taps and drags, and sails the boat |
+| `LanguageService` | Danish or English |
+| `StorageService` | Saves to the browser |
+
+- **The date decides the daily sea.** It is the starting number for the random numbers that
+  place the people, so every browser makes the same sea without asking a server. The
+  computer's route is worked out the same way.
+- **The computer isn't proven to be unbeatable.** It removes a third of its stops at random,
+  fills up again, and carries on from the new route if it is at least as good. It does this
+  4,500 times, which takes a fraction of a second.
+- **Seeing the computer's route locks the daily result.** You can keep playing that sea, but
+  it no longer counts.
+- **Results stay on the device.** They don't follow you to another phone.
+
+## Hosting and releases
+
+The game is hosted and released like the Map Guesser Game, whose
+[architecture document](https://github.com/Kaptajn-Kasper/map-guesser-game/blob/main/docs/architecture.md)
+describes it in more detail. In short:
+
+1. **Pull request:** GitHub runs the unit tests, builds the container, and plays the game in
+   a real browser against that container.
+2. **Merge to `main`:** GitHub builds the container again and releases it to dev, then
+   preprod, then prod, with no manual approval.
+3. **Health check:** each step waits until the new container serves its start page. If it
+   doesn't, the previous version is put back and the release stops.
+
+The addresses and the container's limits are in `apps/rescue-boat/` in the
+[infrastructure](https://github.com/Kaptajn-Kasper/infrastructure) repository.
