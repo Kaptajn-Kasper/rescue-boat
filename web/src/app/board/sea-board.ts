@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { Point, Route, gap } from '@rescue-boat/shared/sea';
-import { GameService } from '../services/game.service';
+import { Planner } from '../services/planner';
 import { Scenery } from './scenery';
 
 /** How close a finger has to be, in the sea's own unit. */
@@ -28,7 +28,7 @@ interface Drag {
   styleUrl: './sea-board.scss',
 })
 export class SeaBoard {
-  readonly game = inject(GameService);
+  readonly game = inject(Planner);
   private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
 
   private readonly drag = signal<Drag | null>(null);
@@ -57,9 +57,7 @@ export class SeaBoard {
 
   readonly path = computed(() => this.toPath(this.game.route()));
   readonly wayHome = computed(() => this.toPath(this.game.route().slice(-1), false));
-  readonly computerPath = computed(() =>
-    this.game.showComputer() ? this.toPath(this.game.computerRoute() ?? []) : ''
-  );
+  readonly rivalPath = computed(() => this.toPath(this.game.rival()?.route ?? []));
 
   readonly pulled = computed(() => {
     const drag = this.drag();
@@ -96,7 +94,7 @@ export class SeaBoard {
   }
 
   press(event: PointerEvent): void {
-    if (this.game.phase() === 'sailing' || !event.isPrimary) return;
+    if (this.game.locked() || !event.isPrimary) return;
     const leg = this.nearestLeg(this.toSea(event));
     if (leg < 0) return;
     this.drag.set({ leg, from: event, to: null, spot: 0 });

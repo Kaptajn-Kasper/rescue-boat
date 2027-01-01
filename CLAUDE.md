@@ -15,7 +15,11 @@ Built and deployed by the shared pipeline in the
 - `server/src/app.ts` — Fastify: API, headers and the built Angular app
 - `server/src/db/` — all database code (`node:sqlite`, plain SQL)
 - `server/migrations/` — database changes; read its README before adding one
-- `web/src/app/services/game.service.ts` — the game being played: route, undo, phases and messages
+- `server/src/routes.ts` — the API for battles; `server/src/battles.ts` decides the result and what each player may see
+- `web/src/app/screens/` — `solo` and `battle`, chosen by address in `app.ts`; they share `screen.scss`
+- `web/src/app/services/planner.ts` — planning a route: undo, fuel and messages. The base of the next two, and all the board knows
+- `web/src/app/services/game.service.ts` — a solo game: sailing, and the computer's route
+- `web/src/app/services/battle.service.ts` — a battle: clock, saving the route, and retrying without a connection
 - `web/src/app/services/daily.service.ts` — daily results and days in a row; saved in the browser
 - `web/src/app/board/` — the sea: `sea-board` handles taps, drags and sailing; `scenery` is the drawing that never changes
 - `web/src/icons/` — the game's own icon. `icon.svg` is the full drawing, also rendered as `apple-touch-icon.png` (no rounded corners); `favicon.svg` is simplified for small sizes, also rendered as `favicon.ico`
@@ -37,7 +41,9 @@ Built and deployed by the shared pipeline in the
   Don't copy them into this repo. Upgrade by hand: change the
   [release](https://github.com/Kaptajn-Kasper/brand-identity/releases) URL in `web/package.json` and run `npm install`.
 - No requests to other sites. The Content Security Policy blocks them, and the e2e tests check it.
-- Solo games never use the API.
+- Solo games never use the API. The e2e tests check this.
+- Errors are codes from `ERROR_CODES` in `shared/`, each with a text in both language files.
+- Secrets are stored only as hashes (`server/src/secrets.ts`).
 - Development runs the server's TypeScript directly in Node: import with `.ts`, and no enums or parameter properties.
 - `npm run build` bundles the server to one file; the image has no `node_modules`.
 - A migration must leave the database usable by the previous version of the app.

@@ -1,46 +1,23 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Level, Route, Sea, fits, insert, makeSea, peopleOn, routeLength, solve } from '@rescue-boat/shared/sea';
+import { Level, Route, isPossible, makeSea, peopleOn, solve } from '@rescue-boat/shared/sea';
 import { DailyService, dayNumber } from './daily.service';
+import { Message, Planner, Rival } from './planner';
 
-/** Planning the route, watching the boat sail it, or back home with the result. */
-export type Phase = 'planning' | 'sailing' | 'home';
-
-/** Translation keys under SAY. */
-export type Message =
-  | 'HELP' | 'KEPT' | 'START' | 'TIP' | 'FITS' | 'NO_FUEL' | 'TOO_FAR'
-  | 'DRAG' | 'DROP' | 'SAILING' | 'HOME' | 'COMPUTER';
-
-/** One game: the sea, the player's route and how it went. */
+/** One solo game: the sea, the player's route and how it went. */
 @Injectable({ providedIn: 'root' })
-export class GameService {
+export class GameService extends Planner {
   private readonly daily = inject(DailyService);
-  private readonly earlier = signal<readonly Route[]>([]);
 
-  readonly sea = signal<Sea>(makeSea(dayNumber(new Date()), 'today'));
-  readonly route = signal<Route>([]);
-  readonly phase = signal<Phase>('planning');
-  readonly message = signal<Message>('HELP');
-  /** Stops the boat has reached on this trip. */
-  readonly reached = signal(0);
   /** Worked out after the first trip on a sea. */
   readonly computerRoute = signal<Route | null>(null);
   readonly showComputer = signal(false);
 
+  override readonly locked = computed(() => this.phase() === 'sailing');
+  override readonly rival = computed<Rival | null>(() =>
+    this.showComputer() ? { who: 'computer', route: this.computerRoute() ?? [] } : null
+  );
   readonly level = computed(() => this.sea().level);
-  readonly canUndo = computed(() => this.earlier().length > 0);
-  readonly people = computed(() => {
-    const route = this.route();
-    return peopleOn(this.sea(), this.phase() === 'sailing' ? route.slice(0, this.reached()) : route);
-  });
   readonly computerPeople = computed(() => peopleOn(this.sea(), this.computerRoute() ?? []));
-  /** In the same unit as the sea: 10 to a nautical mile. */
-  readonly fuel = computed(() => {
-    const { fuel, distance } = this.sea();
-    const route = this.route();
-    const home = distance[route.at(-1) ?? 0][0];
-    const used = routeLength(this.sea(), route);
-    return { out: (used - home) / fuel, home: home / fuel, left: fuel - used };
-  });
   /** The saved result of today's sea, or nothing on the other levels. */
   readonly today = computed(() =>
     this.level() === 'today' ? this.daily.result(this.sea().seed) : undefined
@@ -48,6 +25,7 @@ export class GameService {
   readonly streak = computed(() => this.daily.streak());
 
   constructor() {
+    super(makeSea(dayNumber(new Date()), 'today'));
     this.open('today');
   }
 
@@ -55,13 +33,7 @@ export class GameService {
     const seed = level === 'today' ? dayNumber(new Date()) : 1 + Math.floor(Math.random() * 1e9);
     const sea = makeSea(seed, level);
     const saved = level === 'today' ? this.daily.result(seed).route : [];
-    const usable =
-      saved.every((spot) => spot > 0 && spot < sea.spots.length) &&
-      new Set(saved).size === saved.length &&
-      fits(sea, saved);
-    this.sea.set(sea);
-    this.route.set(usable ? saved : []);
-    this.earlier.set([]);
+    this.reset(sea, isPossible(sea, saved) ? saved : []);
     this.computerRoute.set(null);
     this.plan(this.route().length > 0 ? 'KEPT' : 'HELP');
   }
@@ -72,40 +44,6 @@ export class GameService {
     if (old && this.phase() !== 'sailing') this.open('today');
   }
 
-  /** Adds a spot as the last stop, or takes it off the route. */
-  toggle(spot: number): void {
-    if (this.phase() === 'sailing') return;
-    const route = this.route();
-    if (route.includes(spot)) {
-      this.change(route.filter((s) => s !== spot));
-    } else if (fits(this.sea(), [...route, spot])) {
-      this.change([...route, spot]);
-    } else {
-      const earlier = route.some((_, index) => this.canInsert(index, spot));
-      this.message.set(earlier ? 'FITS' : 'NO_FUEL');
-    }
-  }
-
-  canInsert(index: number, spot: number): boolean {
-    return fits(this.sea(), insert(this.route(), index, spot));
-  }
-
-  insertAt(index: number, spot: number): void {
-    if (this.canInsert(index, spot)) this.change(insert(this.route(), index, spot));
-    else this.message.set('TOO_FAR');
-  }
-
-  clear(): void {
-    this.change([]);
-  }
-
-  undo(): void {
-    const previous = this.earlier().at(-1);
-    if (!previous) return;
-    this.earlier.update((all) => all.slice(0, -1));
-    this.setRoute(previous);
-  }
-
   setSail(): void {
     if (this.route().length === 0) return;
     this.reached.set(0);
@@ -114,8 +52,7 @@ export class GameService {
     this.message.set('SAILING');
   }
 
-  /** The boat is back in harbour. */
-  arrive(): void {
+  override arrive(): void {
     if (this.phase() !== 'sailing') return;
     this.phase.set('home');
     this.message.set('HOME');
@@ -136,15 +73,10 @@ export class GameService {
     if (this.today()) this.daily.update(this.sea().seed, { seenComputer: true });
   }
 
-  private change(route: Route): void {
-    this.earlier.update((all) => [...all, this.route()]);
-    this.setRoute(route);
-  }
-
-  private setRoute(route: Route): void {
-    this.route.set(route);
+  protected override changed(route: Route): void {
     if (this.today()) this.daily.update(this.sea().seed, { route });
-    this.plan(route.length > 0 ? 'TIP' : 'START');
+    this.phase.set('planning');
+    this.showComputer.set(false);
   }
 
   private plan(message: Message): void {

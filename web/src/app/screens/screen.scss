@@ -8,34 +8,6 @@ main {
   gap: var(--kk-space-3);
 }
 
-.top {
-  display: flex;
-  align-items: center;
-  gap: var(--kk-space-2);
-  margin-bottom: var(--kk-space-2);
-
-  // The logo has a margin of its own colour
-  img {
-    display: block;
-    width: 116px;
-    height: auto;
-    margin: -6px 0 -6px -10px;
-  }
-}
-
-h1 {
-  flex: 1;
-  margin: 0;
-  font-size: clamp(20px, 6vw, 24px);
-  line-height: 1.1;
-  font-weight: var(--kk-font-weight-bold);
-}
-
-.language {
-  min-width: 48px;
-  padding: var(--kk-space-1);
-}
-
 .levels {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -90,6 +62,10 @@ h1 {
   .computer {
     background: var(--computer);
   }
+
+  .friend {
+    background: var(--friend);
+  }
 }
 
 // Room for the longest messages, so that the buttons stay where they are
@@ -140,7 +116,8 @@ h2 {
 @media (min-width: 680px) {
   main {
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto 1fr;
+    align-items: start;
     gap: var(--kk-space-4) var(--kk-space-6);
   }
 
@@ -149,26 +126,81 @@ h2 {
     grid-row: 1 / -1;
   }
 
-  .top {
-    flex-wrap: wrap;
-
-    picture {
-      flex: 1;
-    }
-
-    img {
-      width: 180px;
-      margin-left: -16px;
-    }
-  }
-
-  h1 {
-    flex: 1 0 100%;
-    order: 1;
-    font-size: clamp(26px, 3.6vw, 36px);
-  }
-
   .levels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// ── Battles ─────────────────────────────────────────────────
+
+// Nothing to put beside the text
+.text-only {
+  max-width: 480px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+}
+
+form {
+  display: grid;
+  gap: var(--kk-space-3);
+
+  .levels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  strong {
+    font-size: 34px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.soon strong {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+
+.name {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+ul {
+  display: grid;
+  gap: var(--kk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kk-space-3);
+    font-weight: 400;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: var(--kk-space-5);
+
+  a {
+    padding: var(--kk-space-2);
+    color: inherit;
   }
 }

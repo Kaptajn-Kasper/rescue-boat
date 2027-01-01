@@ -5,6 +5,7 @@
   --soft: color-mix(in srgb, var(--ink) 20%, transparent);
   --you: var(--kk-color-brand-white);
   --computer: var(--kk-color-brand-purple-700);
+  --friend: #ffd27a; // The same as the friend's route on the sea
 
   @media (prefers-color-scheme: dark) {
     --page: var(--kk-color-brand-teal-850);
@@ -27,13 +28,15 @@ body {
   font-size: var(--kk-text-body-size);
   line-height: var(--kk-text-body-line-height);
   color: var(--ink);
+  overflow-wrap: anywhere; // Names can be one long word
 }
 
 p {
   margin: 0;
 }
 
-button {
+button,
+.button {
   min-height: 44px;
   padding: var(--kk-space-2) var(--kk-space-4);
   border: 1.5px solid var(--kk-color-primary);
@@ -66,6 +69,31 @@ button {
         background: var(--kk-color-primary);
       }
     }
+  }
+}
+
+.button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.field {
+  display: block;
+  font-weight: var(--kk-font-weight-semibold);
+
+  input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: var(--kk-space-1);
+    padding: 11px var(--kk-space-3);
+    border: 1.5px solid var(--kk-color-primary);
+    border-radius: var(--kk-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit; // Smaller than 16 px makes iPhones zoom in
+    font-weight: 400;
   }
 }
 

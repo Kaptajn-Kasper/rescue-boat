@@ -35,6 +35,9 @@ export interface Sea {
   distance: readonly (readonly number[])[];
 }
 
+/** What it takes to save a sea. The distances can be worked out again. */
+export type SavedSea = Omit<Sea, 'distance'>;
+
 const HARBOUR: Spot = { x: 50, y: 99, people: 0 };
 const MIN_GAP = 11.5;
 
@@ -60,7 +63,12 @@ export function makeSea(seed: number, level: Level): Sea {
     const spot = { x: 8 + random() * 84, y: 9 + random() * 76, people: 1 + Math.floor(random() * 9) };
     if (spots.every((other) => gap(spot, other) > MIN_GAP)) spots.push(spot);
   }
-  return { seed, level, fuel, spots, distance: spots.map((a) => spots.map((b) => gap(a, b))) };
+  return openSea({ seed, level, fuel, spots });
+}
+
+export function openSea(saved: SavedSea): Sea {
+  const { spots } = saved;
+  return { ...saved, distance: spots.map((a) => spots.map((b) => gap(a, b))) };
 }
 
 /** From the harbour, past every stop and back. */
@@ -75,6 +83,12 @@ export function routeLength(sea: Sea, route: Route): number {
 }
 
 export const fits = (sea: Sea, route: Route) => routeLength(sea, route) <= sea.fuel;
+
+/** Whether these are stops on this sea, each only once, and the boat gets home. */
+export const isPossible = (sea: Sea, route: Route) =>
+  route.every((spot) => Number.isInteger(spot) && spot > 0 && spot < sea.spots.length) &&
+  new Set(route).size === route.length &&
+  fits(sea, route);
 
 export const peopleOn = (sea: Sea, route: Route) =>
   route.reduce((sum, spot) => sum + sea.spots[spot].people, 0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, type Route, type Sea, fits, insert, makeSea, peopleOn, routeLength, solve } from './sea.ts';
+import { LEVELS, type Route, type Sea, fits, insert, isPossible, makeSea, openSea, peopleOn, routeLength, solve } from './sea.ts';
 
 /** A beginner's plan: always sail to the nearest spot that can still be reached. */
 function nearestFirst(sea: Sea): Route {
@@ -22,6 +22,20 @@ describe('sea', () => {
     expect(sea.spots.slice(1).map((s) => s.people).join('')).toBe('9144923213928437855787');
     expect(sea.spots[1].x).toBeCloseTo(14.669138, 6);
     expect(solve(sea)).toEqual([11, 18, 17, 16, 19, 13, 10, 22, 20, 1, 12, 21]);
+  });
+
+  it('can be saved and opened again', () => {
+    const sea = makeSea(7, 'stormy');
+    const { distance: _, ...saved } = sea;
+    expect(openSea(JSON.parse(JSON.stringify(saved)))).toEqual(sea);
+  });
+
+  it('knows an impossible route', () => {
+    const sea = makeSea(1, 'calm');
+    expect(isPossible(sea, [])).toBe(true);
+    expect(isPossible(sea, [3, 4])).toBe(true);
+    const everyone = sea.spots.map((_, spot) => spot).slice(1);
+    for (const route of [[0], [-1], [15], [1.5], [3, 3], everyone]) expect(isPossible(sea, route)).toBe(false);
   });
 
   it('measures a route from the harbour and back', () => {

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
+import { migrate } from './db/database.ts';
 
 describe('server', () => {
   let webRoot: string;
@@ -15,7 +16,8 @@ describe('server', () => {
     writeFileSync(join(webRoot, 'index.html'), '<app-root>');
     writeFileSync(join(webRoot, 'main-ABCD1234.js'), '');
     db = new DatabaseSync(':memory:');
-    app = buildApp({ db, webRoot });
+    migrate(db, join(import.meta.dirname, '../migrations'), '');
+    app = buildApp({ db, origin: 'https://example.com', webRoot });
   });
   afterEach(async () => {
     await app.close();
