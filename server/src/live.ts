@@ -30,6 +30,7 @@ export class Live {
   private readonly store: Store;
   private readonly clock: () => number;
   private readonly heartbeat: NodeJS.Timeout;
+  private closed = false;
 
   constructor(store: Store, clock: () => number) {
     this.store = store;
@@ -53,6 +54,10 @@ export class Live {
   }
 
   connect(battle: string, player: string, response: ServerResponse): void {
+    if (this.closed) {
+      response.end();
+      return;
+    }
     const room: Room = this.rooms.get(battle) ?? { connections: new Set(), ready: new Set() };
     this.rooms.set(battle, room);
     const connection = { player, response };
@@ -98,12 +103,14 @@ export class Live {
     if (next !== undefined) room.timer = setTimeout(() => this.changed(id), next - now + 5).unref();
   }
 
-  /** Open connections would keep the server from stopping. */
+  /** Open connections would keep the server from stopping. Doesn't use the database after this. */
   close(): void {
+    this.closed = true;
     clearInterval(this.heartbeat);
     for (const { connections, timer } of this.rooms.values()) {
       clearTimeout(timer);
       for (const { response } of connections) response.end();
     }
+    this.rooms.clear();
   }
 }

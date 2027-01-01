@@ -326,6 +326,24 @@ describe('battles', () => {
     });
   });
 
+  it('leaves the database alone once the server stops', async () => {
+    await join2();
+    const store = new Store(db);
+    const live = new Live(store, () => now);
+    const browser = () => Object.assign(new EventEmitter(), { write: vi.fn(), end: vi.fn() });
+    const [one, two, late] = [browser(), browser(), browser()];
+    const players = store.battle(id)!.entries.map(({ player }) => player);
+    live.connect(id, players[0]!, one as unknown as ServerResponse);
+    live.connect(id, players[1]!, two as unknown as ServerResponse);
+    live.close();
+    const read = vi.spyOn(store, 'battle');
+    one.emit('close');
+    two.emit('close');
+    live.connect(id, players[0]!, late as unknown as ServerResponse);
+    expect(read).not.toHaveBeenCalled();
+    for (const { end } of [one, two, late]) expect(end).toHaveBeenCalledOnce();
+  });
+
   it('tells about changes that only time makes', async () => {
     await join2();
     const { you } = await anna.ask('POST', `/${id}/start`);
