@@ -28,25 +28,6 @@
 
   <p class="message" role="status">{{ 'SAY.' + game.message() | translate }}</p>
 
-  <div class="actions">
-    <!-- One button for all three, so that it keeps the focus -->
-    <button
-      type="button"
-      [class.primary]="game.phase() !== 'sailing'"
-      [disabled]="game.route().length === 0"
-      (click)="next()"
-    >
-      {{ { planning: 'SAIL', sailing: 'SKIP', home: 'IMPROVE' }[game.phase()] | translate }}
-    </button>
-    @if (game.phase() !== 'sailing') {
-    <button type="button" [disabled]="!game.canUndo()" (click)="game.undo()">{{ 'UNDO' | translate }}</button>
-    <button type="button" [disabled]="game.route().length === 0" (click)="game.clear()">{{ 'CLEAR' | translate }}</button>
-    @if (game.level() !== 'today') {
-    <button type="button" (click)="game.open(game.level())">{{ 'NEW' | translate }}</button>
-    }
-    }
-  </div>
-
   <section #result class="result" aria-live="polite">
     @if (game.phase() === 'home') {
     <h2>{{ 'RESULT.' + headline() | translate }}</h2>
@@ -76,6 +57,25 @@
     }
     }
   </section>
+
+  <div #actions class="actions">
+    <!-- One button for all three, so that it keeps the focus -->
+    <button
+      type="button"
+      [class.primary]="game.phase() !== 'sailing'"
+      [disabled]="game.route().length === 0"
+      (click)="next()"
+    >
+      {{ { planning: 'SAIL', sailing: 'SKIP', home: 'IMPROVE' }[game.phase()] | translate }}
+    </button>
+    @if (game.phase() !== 'sailing') {
+    <button type="button" [disabled]="!game.canUndo()" (click)="game.undo()">{{ 'UNDO' | translate }}</button>
+    <button type="button" [disabled]="game.route().length === 0" (click)="game.clear()">{{ 'CLEAR' | translate }}</button>
+    @if (game.level() !== 'today') {
+    <button type="button" (click)="game.open(game.level())">{{ 'NEW' | translate }}</button>
+    }
+    }
+  </div>
 
   <a class="button challenge" href="/battle">{{ 'BATTLE.CHALLENGE' | translate }}</a>
 </main>

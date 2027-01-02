@@ -21,6 +21,7 @@ export class SoloScreen {
   readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
   private readonly result = viewChild.required<ElementRef<HTMLElement>>('result');
+  private readonly actions = viewChild.required<ElementRef<HTMLElement>>('actions');
   readonly levels = LEVELS;
 
   readonly headline = computed(() => {
@@ -44,9 +45,10 @@ export class SoloScreen {
 
   constructor() {
     keepFocus((host) => host.querySelector('svg'));
-    // On a phone the result is below the screen
+    // On a phone the result is below the screen. On its side, the buttons after it are too
     afterRenderEffect(() => {
-      if (this.game.phase() === 'home') this.result().nativeElement.scrollIntoView?.({ block: 'nearest' });
+      if (this.game.phase() !== 'home') return;
+      for (const part of [this.actions(), this.result()]) part.nativeElement.scrollIntoView?.({ block: 'nearest' });
     });
   }
 
