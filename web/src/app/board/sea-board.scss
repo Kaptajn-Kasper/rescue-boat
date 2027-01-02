@@ -2,7 +2,7 @@
 svg {
   display: block;
   width: 100%;
-  max-height: calc(100dvh - 24px);
+  max-height: max(372px, 100dvh - 24px); // In a very low window the page scrolls instead
   border-radius: var(--kk-radius-xl);
   user-select: none;
   -webkit-user-select: none;

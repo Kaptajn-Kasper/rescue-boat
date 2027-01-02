@@ -4,6 +4,7 @@ import { SeaBoard } from '../board/sea-board';
 import { LEVELS } from '@rescue-boat/shared/sea';
 import { PageTop } from '../components/page-top';
 import { GameService } from '../services/game.service';
+import { keepFocus } from '../services/keep-focus';
 import { LanguageService } from '../services/language.service';
 import { Planner } from '../services/planner';
 
@@ -42,10 +43,19 @@ export class SoloScreen {
   });
 
   constructor() {
+    keepFocus((host) => host.querySelector('svg'));
     // On a phone the result is below the screen
     afterRenderEffect(() => {
       if (this.game.phase() === 'home') this.result().nativeElement.scrollIntoView?.({ block: 'nearest' });
     });
+  }
+
+  /** What the first button does: sets sail, skips to the harbour, or goes back to planning. */
+  next(): void {
+    const phase = this.game.phase();
+    if (phase === 'planning') this.game.setSail();
+    else if (phase === 'sailing') this.game.arrive();
+    else this.game.improve();
   }
 
   miles(distance: number): string {

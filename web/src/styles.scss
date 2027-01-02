@@ -20,6 +20,11 @@
 
 html {
   background: var(--page);
+
+  // Room for the buttons at the bottom, see screen.scss
+  @media (max-width: 679px) and (min-height: 600px) {
+    scroll-padding-bottom: 80px;
+  }
 }
 
 body {
