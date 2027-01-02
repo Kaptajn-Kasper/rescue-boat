@@ -5,8 +5,6 @@ $short: '(min-width: 640px) and (max-height: 599px)';
 $phone: '(max-width: 679px) and (min-height: 600px)';
 
 main {
-  max-width: 1040px;
-  margin: 0 auto;
   padding: max(var(--kk-space-3), env(safe-area-inset-top)) max(var(--kk-space-4), env(safe-area-inset-right))
     max(var(--kk-space-4), env(safe-area-inset-bottom)) max(var(--kk-space-4), env(safe-area-inset-left));
   display: flex;
@@ -104,6 +102,12 @@ main {
     border-top: 1.5px solid var(--ink);
     background: var(--page);
 
+    // They are in the room that styles.scss keeps free, and always in view
+    &,
+    button {
+      scroll-margin-bottom: -80px;
+    }
+
     button {
       padding-inline: var(--kk-space-2);
     }
@@ -143,9 +147,12 @@ h2 {
 @media #{$beside} {
   main {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    // As big a sea as the window has room for, with the controls close beside it. Not below 520 px
+    // for the height's sake, so that zooming in makes it bigger
+    grid-template-columns: min(max(520px, (100dvh - 24px) * 100 / 116), 62%) minmax(0, 360px);
     grid-template-rows: repeat(6, auto) 1fr;
     align-items: start;
+    justify-content: center;
     gap: var(--kk-space-4) var(--kk-space-6);
   }
 
@@ -156,7 +163,7 @@ h2 {
 
 }
 
-@media (min-width: 680px) and (min-height: 600px) {
+@media (min-width: 680px) and (max-width: 899px) and (min-height: 600px) {
   .levels {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -165,7 +172,7 @@ h2 {
 @media #{$short} {
   main {
     // As big a sea as the height allows, but never so small that people are hard to hit
-    grid-template-columns: clamp(320px, (100dvh - 24px) * 100 / 116, 50vw) minmax(0, 1fr);
+    grid-template-columns: clamp(320px, (100dvh - 24px) * 100 / 116, 50vw) minmax(0, 480px);
     gap: var(--kk-space-2) var(--kk-space-6);
     padding-block: 9px;
   }
@@ -176,6 +183,7 @@ h2 {
 // Nothing to put beside the text
 .text-only {
   max-width: 480px;
+  margin: 0 auto;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: none;
   padding-block: var(--kk-space-3) var(--kk-space-4);
@@ -263,7 +271,7 @@ ul {
 nav {
   display: flex;
   justify-content: center;
-  gap: var(--kk-space-5);
+  gap: var(--kk-space-4);
 
   a {
     padding: var(--kk-space-2);

@@ -3,6 +3,12 @@ svg {
   display: block;
   width: 100%;
   max-height: max(372px, 100dvh - 24px); // In a very low window the page scrolls instead
+
+  // Beside the controls, screen.scss decides the size
+  @media (min-width: 680px) {
+    max-height: none;
+  }
+
   border-radius: var(--kk-radius-xl);
   user-select: none;
   -webkit-user-select: none;
