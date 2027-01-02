@@ -4,6 +4,7 @@ import type { BattleLevel, Battles } from '@rescue-boat/shared';
 import { SeaBoard } from '../board/sea-board';
 import { PageTop } from '../components/page-top';
 import { BattleService } from '../services/battle.service';
+import { keepFocus } from '../services/keep-focus';
 import { LanguageService } from '../services/language.service';
 import { Planner } from '../services/planner';
 
@@ -45,6 +46,10 @@ export class BattleScreen implements OnInit, OnDestroy {
   });
 
   constructor() {
+    keepFocus(
+      (host) => host.querySelector(this.game.state() === 'playing' ? 'svg' : 'h2'),
+      () => this.game.busy()
+    );
     effect((onCleanup) => {
       const state = this.game.state();
       if (state !== 'playing' && state !== 'starting') return;

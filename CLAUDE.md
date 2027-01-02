@@ -21,6 +21,7 @@ Built and deployed by the shared pipeline in the
 - `web/src/app/services/game.service.ts` — a solo game: sailing, and the computer's route
 - `web/src/app/services/battle.service.ts` — a battle: clock, saving the route, and retrying without a connection
 - `web/src/app/services/daily.service.ts` — daily results and days in a row; saved in the browser
+- `web/src/app/services/keep-focus.ts` — moves the keyboard on when the control it was on disappears
 - `web/src/app/board/` — the sea: `sea-board` handles taps, drags and sailing; `scenery` is the drawing that never changes
 - `web/src/icons/` — the game's own icon. `icon.svg` is the full drawing, also rendered as `apple-touch-icon.png` (no rounded corners); `favicon.svg` is simplified for small sizes, also rendered as `favicon.ico`
 - `web/src/assets/i18n/` — Danish and English texts
@@ -47,6 +48,13 @@ Built and deployed by the shared pipeline in the
 - Development runs the server's TypeScript directly in Node: import with `.ts`, and no enums or parameter properties.
 - `npm run build` bundles the server to one file; the image has no `node_modules`.
 - A migration must leave the database usable by the previous version of the app.
+
+## Layout
+
+- One set of HTML in reading order; only CSS moves things. The sizes are at the top of `screen.scss`.
+- Below 680 px wide the main buttons stay at the bottom, if the window is at least 600 px tall. A lower window
+  gets a compact header beside a sea at least 320 px wide.
+- `e2e/layout.spec.ts` checks that the buttons are in view at each size, and that focus isn't lost.
 
 ## Deployment
 
