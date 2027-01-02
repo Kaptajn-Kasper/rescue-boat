@@ -122,7 +122,7 @@ test('keeps the clock and the route after a reload, and hands in when time is up
   await expect(anna.getByRole('timer')).toHaveText(/^2:/);
   await anna.clock.runFor(3 * 60_000);
   await expect(anna.getByRole('heading', { name: 'Nu mangler du bare en modstander' })).toBeVisible();
-  await expect(anna.getByText(/Du reddede \d personer? på/)).toBeVisible();
+  await expect(anna.getByText(/Du reddede \d person(er)? på/)).toBeVisible();
 });
 
 test('survives a lost connection while playing', async ({ browser }) => {
